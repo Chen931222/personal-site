@@ -79,8 +79,8 @@ export const PROJECTS: Project[] = [
     kind: '360 汽車配置器',
     short: '夢想車庫',
     // 2026-10-02 對過線上站：9 台（2026-10-01 拿掉 R350，授權不允許再散布）。
-    // 模型來自 Sketchfab（CC BY／CC BY-NC-SA），不是我做的；我解掉的是「一個模型取代 2,240 張預拍圖」與首頁的攝影棚渲染。
-    desc: '九台車的 360° 配置器。一個 3D 模型取代 2,240 張預拍圖；首頁的轉盤是我在 Blender 攝影棚裡渲染的。',
+    // 模型來自 Sketchfab（CC BY／CC BY-NC-SA），不是我做的；我解掉的是「一個模型取代兩萬多張預拍圖」（外觀 22,176 種，2026-10-11 實算）與首頁的攝影棚渲染。
+    desc: '九台車的 360° 配置器。一個 3D 模型取代兩萬多張預拍圖；首頁的轉盤是我在 Blender 攝影棚裡渲染的。',
     status: 'live',
     href: 'https://dream-car-garage.chenchen931222.workers.dev',
     year: 2026,
