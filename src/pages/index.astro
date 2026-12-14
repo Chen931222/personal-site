@@ -3,12 +3,28 @@ import Base from '../layouts/Base.astro';
 import Intro from '../components/Intro.astro';
 import About from '../components/About.astro';
 import { SITE } from '../data/site';
+
+// 給搜尋引擎與 AI 引用的身分卡：只放站上已經公開寫出來的事。
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: `${SITE.name.zh.a}${SITE.name.zh.b}`,
+  alternateName: `${SITE.name.latin.a} ${SITE.name.latin.b}`,
+  url: Astro.site ? new URL('/', Astro.site).href : undefined,
+  email: `mailto:${SITE.contact.email}`,
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: 'National Chung Hsing University',
+    alternateName: '國立中興大學',
+  },
+  sameAs: SITE.contact.links.filter((l) => l.href).map((l) => l.href),
+};
 ---
 
-<!-- 首頁＝開場動畫 → 往下捲＝關於我。
-     作品在右上角的「作品」（= /work），不在這一頁 ——
-     先讓人認識人，再讓人看作品。 -->
-<Base title="首頁" description={SITE.tagline} intro bare>
+<!-- 首頁＝開場動畫 → 主張 → 三件精選 → 能做什麼 → 學經歷 → 信箱。
+     2026-12-14 站主選「最快抓到重點」：讀者是雇主與教授，答案先給。 -->
+<Base title="首頁" description={SITE.home.description} intro bare>
+  <script type="application/ld+json" set:html={JSON.stringify(person)} />
   <Intro />
   <About />
 </Base>

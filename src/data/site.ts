@@ -53,6 +53,56 @@ export const SITE = {
   /** 一句話定位。出現在 <meta description> 與關於頁。 */
   tagline: '把生活裡的東西一件一件建檔，再做成一個可以走進去的展場。',
 
+  /**
+   * 首頁第一眼（2026-12-14 站主選「最快抓到重點」）。
+   * 讀者是會評估他的人：幾秒內要知道這人是誰、做到什麼程度、去哪裡看。
+   * statement 是全站主張，兩行，句號收；intro 是名字＋學校＋手上的技術，只寫查得到的。
+   */
+  home: {
+    statement: ['把作品做到上線，', '再量它對不對。'],
+    intro:
+      '我是朱亞承，國立中興大學資訊管理學系，正在做畢業專題。後端寫 Python、FastAPI、PostgreSQL，前端用 Astro、GSAP、Three.js。',
+    description:
+      '朱亞承，國立中興大學資訊管理學系。把作品做到上線，再量它對不對：政策沙盤、OASIS、Mi Español 等 8 件作品在線上。',
+  },
+
+  /**
+   * 首頁「能做什麼」。每一列都要有一個點得進去的證據；沒有證據的能力不寫。
+   * 影片頻道不列：那邊用的是化名，連過去等於把兩個身分綁在一起。
+   */
+  can: [
+    {
+      what: '後端與測試',
+      // 「跟功能一起寫」：OASIS 的 tests/ 與 CI 從第一個 commit 就在（2026-12-14 驗收代理查過）。
+      detail: 'Python、FastAPI、PostgreSQL、pytest。測試和 CI 跟功能一起寫，不是最後補。',
+      proof: [{ label: 'OASIS 原始碼', href: 'https://github.com/Chen931222/Oasis-green' }],
+    },
+    {
+      what: '前端與互動',
+      detail: 'Astro、GSAP、Three.js、model-viewer。手機 375px 寬不跑版，動畫能跳過。',
+      // Three.js 的證據是停車場展覽（index.html 直接 import three；repo 公開，2026-12-14 查過）。
+      proof: [
+        { label: '這個站的原始碼', href: 'https://github.com/Chen931222/personal-site' },
+        { label: '停車場展覽原始碼', href: 'https://github.com/Chen931222/parking-exhibit' },
+      ],
+    },
+    {
+      what: '模擬與資料',
+      detail: '多智能體模擬、敏感度掃描。站上寫的數字先寫成測試，數字一變測試就失敗。',
+      proof: [{ label: '政策沙盤原始碼', href: 'https://github.com/Chen931222/policy-sandbox' }],
+    },
+    {
+      what: '3D 與算圖',
+      detail: 'Blender 布光、算圖；把 3D 模型放進網頁做成可以換色、換輪圈的配置器。',
+      proof: [{ label: '夢想車庫', href: 'https://dream-car-garage.chenchen931222.workers.dev' }],
+    },
+    {
+      what: '跟 AI 一起做事',
+      detail: 'Claude Code、Codex 接一座本地 Markdown 知識庫。規格、驗收和品味我自己定。',
+      proof: [{ label: '方法頁', href: '/method' }],
+    },
+  ],
+
   /** 頁首名字底下的兩行 mono ——「你做的是哪一行」。兩個詞，不要形容詞。 */
   roles: ['建檔', '展覽'],
 
@@ -157,8 +207,8 @@ export const SITE = {
         period: '2026–',
         title: '學西班牙語',
         org: '自學 · Mi Español',
-        // 2026-09-29 實測主站導覽列 9 個分頁：「今天」＋編號 1–8 的八個功能區。
-        note: '學到一半發現沒有順手的工具，於是自己做了一個九分區的自學站。',
+        // 2026-12-14 實測 miespanol.app 導覽列 TABS 10 筆（11 月加了「考試」區）。
+        note: '學到一半發現沒有順手的工具，於是自己做了一個十個分區的自學站。',
         now: true,
       },
       {

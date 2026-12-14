@@ -42,21 +42,35 @@ export function initAbout() {
       // 收到的是同一個 INTRO_END 事件，但他們的畫面上什麼都沒發生過 ——
       // 對他們播一次閉合再拉開，等於憑空多一個沒有來由的動畫。
       let curtained = false;
+      // 同一次開場只拉開一次。INTRO_END 與下面 1400ms 的保險都會呼叫 open()：
+      // 訪客在開場第一秒就按跳過時，INTRO_END 約 0.4 秒就到，1.02 秒的拉開還沒跑完，
+      // 保險計時器又來一次，會從閉合重拉 —— 銀幕閃一下。重播時 shut() 會把它歸零。
+      let opened = false;
 
       const shut = () => {
         curtained = true;
+        opened = false;
         gsap.set(frame, { clipPath: CURTAIN_SHUT });
       };
 
+      // 拉開之後換成 none，不停在 CURTAIN_OPEN：首頁那一塊現在是文字和按鈕，
+      // 留著一個 100% 的 polygon 會裁掉按鈕的焦點框與襯線字的出血。
+      // 用 inline 的 none 蓋過 CSS 那條閉合狀態，不能 clearProps —— 清掉就會被 CSS 關回去。
+      const release = () => {
+        frame.style.clipPath = 'none';
+      };
+
       const open = () => {
+        if (opened) return;
+        opened = true;
         if (!curtained || reduced) {
-          gsap.set(frame, { clipPath: CURTAIN_OPEN });
+          release();
           return;
         }
         gsap.fromTo(
           frame,
           { clipPath: CURTAIN_SHUT },
-          { clipPath: CURTAIN_OPEN, duration: 1.02, ease: EASE_TRANSITION }
+          { clipPath: CURTAIN_OPEN, duration: 1.02, ease: EASE_TRANSITION, onComplete: release }
         );
       };
 
@@ -73,20 +87,39 @@ export function initAbout() {
         open();
       }, 1400);
     }
-
-    const cue = hero?.querySelector<HTMLElement>('[data-hero-cue]');
-    if (cue) {
-      const sync = () => {
-        if (window.scrollY > 40) cue.setAttribute('data-gone', '');
-        else cue.removeAttribute('data-gone');
-      };
-      window.addEventListener('scroll', sync, { passive: true, signal });
-      sync();
-    }
+    // （「往下 ↓」捲動提示 2026-12-14 隨大頭照一起拿掉：首頁不再撐滿一屏，下一段本來就露在摺線上。）
   } catch {
     /* 銀幕沒接上不影響下面。1400ms 的保險本身也可能沒掛上 ——
        所以 CSS 那條閉合狀態只在 html[data-js] 時才生效，
        而 <head> 的保險會在 2.5 秒後把 data-js 拆掉。 */
+  }
+
+  // ── 精選的操作錄影：進到畫面才播、離開就停 ─────────────────────────
+  // preload="none"，三支加起來約 1.3MB，沒捲到的不下載。減少動態時只留首格。
+  try {
+    const vids = Array.from(document.querySelectorAll<HTMLVideoElement>('[data-pick-video]'));
+    if (vids.length && !reduced && typeof IntersectionObserver === 'function') {
+      const vio = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            const v = e.target as HTMLVideoElement;
+            if (e.isIntersecting) {
+              // 站內換頁後 ClientRouter 用 DOMParser 解析新頁，<video> 的來源會被判失敗、
+              // 而且不會自己重試（見 DESIGN.md「換頁之後，影片要重新掛一次來源」）。
+              if (v.error || v.networkState === 3) v.load();
+              v.play().catch(() => {});
+            } else {
+              v.pause();
+            }
+          }
+        },
+        { threshold: 0.35 }
+      );
+      vids.forEach((v) => vio.observe(v));
+      signal.addEventListener('abort', () => vio.disconnect());
+    }
+  } catch {
+    /* 播不起來就停在首格，不影響其他段 */
   }
 
   // ── ② 進場 ────────────────────────────────────────────────────────

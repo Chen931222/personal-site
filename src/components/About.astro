@@ -1,148 +1,177 @@
 ---
 /**
- * 首頁：開場結束之後往下捲的那一段 —— 關於我。
+ * 首頁：開場結束之後的那一頁。
  *
- * 五幕，順序是刻意的：
- *   ① 承接開場留下的口 —— 銀幕拉開，裡面是一張臉（不是作品）
- *   ② 幾張生活照
- *   ③ 自我介紹（含名字）
- *   ④ 學經歷與現在正在做什麼
+ * 2026-12-14 站主選「最快抓到重點」，讀者是會評估他的人（雇主、教授），
+ * 順序照這個目的排，不再是「先看臉、再看照片、最後才讀資歷」：
+ *   ① 主張 —— 一句話講他做什麼，下面一行講他是誰；開場留下的口從中線拉開的就是這一塊
+ *   ② 三件精選 —— 每件三句：它在問什麼／怎麼量／量出什麼，旁邊是操作錄影
+ *   ③ 能做什麼 —— 每一列附一個點得進去的證據
+ *   ④ 學經歷與現在
  *   ⑤ 信箱
  *
- * **巨型名字只在幕 ③ 出現一次。** 開場剛剛才把名字拆成兩半展開過，
- * 幕 ① 再放一次巨型名字等於把高潮花掉兩次；那裡的名字降級成
- * 影格底下的一行 mono 演職員字幕，讓臉自己說話。這是一個漸強，不是重複。
+ * 照片牆、大頭照框、原則四則同日拿掉：照片從七月空到現在，空框讀起來像沒做完；
+ * 原則是註腳，方法頁講得更完整。照片的掃描邏輯（src/data/media.ts）還在，之後要加回來不用重寫。
  *
- * 動態：只有兩種 —— 幕 ① 的銀幕拉開（承接開場），以及各幕進場的
- * 小位移淡入。不在每個元素上撒 hover 動效（見 DESIGN.md）。
+ * 動態：仍然只有兩種 —— ① 的銀幕拉開（承接開場），以及各段進場的小位移淡入。
+ * ② 的錄影進到畫面才播、離開就停（src/lib/about.ts）。
  */
-import Placeholder from './Placeholder.astro';
 import { SITE } from '../data/site';
-import { CREED, STACK, STATS } from '../data/projects';
-// 大頭照與生活照都是 build 時掃 public/media/ 掃出來的 ——
-// 檔案丟進去就會出現，不用改資料檔（見 src/data/media.ts）。
-import { PORTRAIT, PHOTOS } from '../data/media';
+import { STATS } from '../data/projects';
+import { WORKS } from '../data/media';
 import Social from './Social.astro';
 
 const A = SITE.about;
-const NAME = `${SITE.name.zh.a}${SITE.name.zh.b}`;
-const LATIN = `${SITE.name.latin.a} ${SITE.name.latin.b}`;
+const H = SITE.home;
+const pad = (n: number) => String(n).padStart(2, '0');
 
-const shots = PHOTOS;
-const total = String(shots.length + 1).padStart(2, '0');
-const pad = (i: number) => String(i + 1).padStart(2, '0');
+const picks = WORKS.filter((w) => w.pitch).sort((a, b) => a.pitch!.order - b.pitch!.order);
 ---
 
-<!-- 首頁的可見文字大多是圖說與 metadata；給螢幕閱讀器與搜尋引擎一個真正的 h1。 -->
-<h1 class="sr-only">{NAME} — {SITE.tagline}</h1>
+<!-- ── ① 主張 ─────────────────────────────────────────────────────── -->
+<section class="wrap hero" data-hero aria-labelledby="hero-h">
+  <!-- 開場最後兩半名字之間留下的那個口，交棒給這一塊：clip-path 從同一條中線往兩側拉開。 -->
+  <div class="hero__card" data-hero-frame>
+    <h1 class="hero__h" id="hero-h">
+      {H.statement.map((l) => <span class="hero__line">{l}</span>)}
+    </h1>
 
-<!-- ── 幕 ① 承接開場的口 ──────────────────────────────────────────── -->
-<section class="hero" data-hero aria-label="開場">
-  <p class="mono hero__label">[ {A.label} ]</p>
+    <p class="t-lede hero__intro">{H.intro}</p>
 
-  <div class="hero__gate">
-    <p class="mono hero__rail" aria-hidden="true">
-      <span class="hero__rail-l">PORTRAIT</span>
-      <span class="hero__marks">
-        <span class="hero__mark">v</span>
-        <span class="hero__mark">01</span>
-        <span class="hero__mark">v</span>
-      </span>
-      <span class="hero__rail-r">4:5</span>
-    </p>
+    <ul class="hero__facts" aria-label="摘要">
+      <li class="mono mono--bright">
+        <span class="dot dot--live" aria-hidden="true"></span>
+        {STATS.live} 件作品在線上
+      </li>
+      <li class="mono mono--bright">原始碼公開在 GitHub</li>
+      <li class="mono mono--bright">National Chung Hsing University</li>
+    </ul>
 
-    <!-- 這一格就是開場最後兩半名字之間留下的那個口。
-         clip-path 從同一條中線往兩側拉開 —— 兩拍是同一個動作的前後半。 -->
-    <div class="hero__frame" data-hero-frame>
-      <span class="br br--tl" aria-hidden="true"></span>
-      <span class="br br--tr" aria-hidden="true"></span>
-      <span class="br br--bl" aria-hidden="true"></span>
-      <span class="br br--br" aria-hidden="true"></span>
-      <Placeholder
-        src={PORTRAIT}
-        alt={NAME}
-        ratio="4 / 5"
-        label="大頭照"
-        loading="eager"
-        class="hero__img"
-      />
+    <div class="hero__acts">
+      <a class="btn" href="#picks">看三件精選 <span aria-hidden="true">↓</span></a>
+      <a class="btn" href="/work/list">全部 {STATS.total} 件 <span aria-hidden="true">→</span></a>
+      <a class="lnk hero__mail" href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>
     </div>
-
-    <!-- 名字在這裡是演職員字幕，不是標題。巨型的那次留給幕 ③。 -->
-    <p class="mono hero__foot">
-      <span class="hero__foot-l">01.</span>
-      <span class="hero__foot-c">{LATIN}</span>
-      <span class="hero__foot-r">.{total}</span>
-    </p>
-  </div>
-
-  <a class="mono hero__cue" href="#about" data-hero-cue>
-    往下 <span class="hero__cue-i" aria-hidden="true">↓</span>
-  </a>
-</section>
-
-<!-- ── 幕 ② 幾張生活照 ────────────────────────────────────────────── -->
-<section class="wrap sec wall-sec" id="about" aria-labelledby="ph-h" data-rise>
-  <div class="sec__head">
-    <h2 class="mono mono--bright" id="ph-h">[ 照片 ]</h2>
-    <p class="mono">01–{String(shots.length).padStart(2, '0')}</p>
-  </div>
-
-  <div class="wall">
-    {
-      shots.map((s, i) => (
-        <figure class="wall__i" data-rise style={`--d:${i * 60}ms`}>
-          <Placeholder src={s.src} alt={s.caption || s.label} ratio={s.ratio} label={s.label} />
-          <figcaption class="mono wall__cap">
-            [ {pad(i)} ] {s.caption || s.label}
-          </figcaption>
-        </figure>
-      ))
-    }
   </div>
 </section>
 
-<!-- ── 幕 ③ 自我介紹 ──────────────────────────────────────────────── -->
-<section class="wrap sec who" aria-labelledby="who-h" data-rise>
+<!-- ── ② 三件精選 ─────────────────────────────────────────────────── -->
+<section class="wrap sec" id="picks" aria-labelledby="picks-h" data-rise>
   <div class="sec__head">
-    <h2 class="mono mono--bright" id="who-h">[ 自我介紹 ]</h2>
-    <p class="mono">{LATIN}</p>
+    <h2 class="mono mono--bright" id="picks-h">[ 三件精選 ]</h2>
+    <a class="mono lnk sec__more" href="/work/list">全部 {pad(STATS.total)} 件 →</a>
   </div>
 
-  <!-- 全站唯一一次把名字放大。中文沒有義大利體，重音改用字級對比達成
-       （「我是」壓到 mono 級，名字放到 display 級）—— 見 DESIGN.md。 -->
-  <p class="who__intro">
-    <span class="mono who__am">我是</span>
-    <span class="t-display who__name">{NAME}</span>
-  </p>
-
-  <div class="who__cols">
-    <p class="t-lede who__lede">{A.lede}</p>
-    <div class="who__body">
-      {A.body.map((p) => <p class="t-body">{p}</p>)}
-    </div>
-  </div>
-
-  <!-- 原則：從「我是誰」通往「我做過什麼」的橋。刻意壓小，它是註腳不是宣言。 -->
-  <ol class="creed">
+  <ol class="picks">
     {
-      CREED.map((c, i) => (
-        <li class="creed__i">
-          <span class="mono creed__n">{pad(i)}</span>
-          <blockquote class="creed__q">{c.q}</blockquote>
-          <cite class="mono creed__s">{c.src}</cite>
+      picks.map((w, i) => (
+        <li class="pick" data-rise>
+          <div class="pick__text">
+            <p class="mono pick__n">
+              {pad(i + 1)} · {w.kind}
+            </p>
+            <h3 class="pick__name">{w.name}</h3>
+
+            <dl class="pick__dl">
+              <div class="pick__row">
+                <dt class="mono">在問</dt>
+                <dd>{w.pitch!.ask}</dd>
+              </div>
+              <div class="pick__row">
+                <dt class="mono">怎麼量</dt>
+                <dd>{w.pitch!.how}</dd>
+              </div>
+              <div class="pick__row">
+                <dt class="mono">量出</dt>
+                <dd>{w.pitch!.found}</dd>
+              </div>
+            </dl>
+
+            <p class="pick__acts">
+              {w.href && (
+                <a class="btn" href={w.href} target="_blank" rel="noopener">
+                  進站 <span aria-hidden="true">↗</span>
+                  <span class="sr-only">（{w.name}，另開分頁）</span>
+                </a>
+              )}
+              {w.repo && (
+                <a class="mono lnk pick__repo" href={w.repo} target="_blank" rel="noopener">
+                  原始碼 ↗<span class="sr-only">（{w.name}，另開分頁）</span>
+                </a>
+              )}
+            </p>
+          </div>
+
+          <figure class="pick__media">
+            <div class="pick__frame">
+            <span class="br br--tl" aria-hidden="true" />
+            <span class="br br--tr" aria-hidden="true" />
+            <span class="br br--bl" aria-hidden="true" />
+            <span class="br br--br" aria-hidden="true" />
+            {w.video ? (
+              <video
+                class="pick__v"
+                src={w.video}
+                poster={w.still ?? undefined}
+                muted
+                loop
+                playsinline
+                preload="none"
+                aria-label={`${w.name} 的操作錄影`}
+                data-pick-video
+              />
+            ) : w.still ? (
+              <img class="pick__v" src={w.still} alt={`${w.name} 的畫面`} loading="lazy" />
+            ) : null}
+            </div>
+            <figcaption class="mono pick__cap">{w.latin} · 操作錄影</figcaption>
+          </figure>
         </li>
       ))
     }
   </ol>
 </section>
 
-<!-- ── 幕 ④ 學經歷與現在 ──────────────────────────────────────────── -->
+<!-- ── ③ 能做什麼 ─────────────────────────────────────────────────── -->
+<section class="wrap sec" aria-labelledby="can-h" data-rise>
+  <div class="sec__head">
+    <h2 class="mono mono--bright" id="can-h">[ 能做什麼 ]</h2>
+    <p class="mono">每一列附證據</p>
+  </div>
+
+  <dl class="can">
+    {
+      SITE.can.map((c) => (
+        <div class="can__i">
+          <dt class="can__what">{c.what}</dt>
+          <dd class="t-body can__detail">{c.detail}</dd>
+          <dd class="can__proof">
+            {c.proof.map((p) => {
+              const ext = p.href.startsWith('http');
+              return (
+                <a
+                  class="mono lnk"
+                  href={p.href}
+                  target={ext ? '_blank' : undefined}
+                  rel={ext ? 'noopener' : undefined}
+                >
+                  {p.label} {ext ? '↗' : '→'}
+                </a>
+              );
+            })}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<!-- ── ④ 學經歷與現在 ─────────────────────────────────────────────── -->
 <!-- impeccable-disable all-caps-body -- 學歷列的英文校名（31 字元）是 mono 標籤不是內文，跟站上其他 metadata 同一套全大寫語彙；拆成兩行或改小寫都會讓這一列跟上面兩列不一致（2026-09-29 記） -->
-<section class="wrap sec path-sec" aria-labelledby="path-h" data-rise>
+<section class="wrap sec path-sec" id="about" aria-labelledby="path-h" data-rise>
   <div class="sec__head">
     <h2 class="mono mono--bright" id="path-h">[ 學經歷 · 現在 ]</h2>
-    <p class="mono">{String(A.path.length).padStart(2, '0')} 列</p>
+    <p class="mono">{pad(A.path.length)} 列</p>
   </div>
 
   <ol class="path">
@@ -167,16 +196,9 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
       ))
     }
   </ol>
-
-  <div class="tools">
-    <p class="mono mono--bright tools__h">[ 工具 ]</p>
-    <ul class="tools__list">
-      {STACK.map((s) => <li class="mono tools__i">{s}</li>)}
-    </ul>
-  </div>
 </section>
 
-<!-- ── 幕 ⑤ 信箱 ──────────────────────────────────────────────────── -->
+<!-- ── ⑤ 信箱 ─────────────────────────────────────────────────────── -->
 <section class="wrap sec end" aria-labelledby="end-h" data-rise>
   <div class="sec__head">
     <h2 class="mono mono--bright" id="end-h">[ 聯絡 ]</h2>
@@ -214,10 +236,10 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
 </section>
 
 <style>
-  /* ==== 共用：幕與標頭 =================================================== */
+  /* ==== 共用：段與標頭 =================================================== */
 
   .sec {
-    padding-block: clamp(64px, 12vh, 136px);
+    padding-block: clamp(64px, 11vh, 120px);
   }
 
   .sec__head {
@@ -229,94 +251,213 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
     border-bottom: 1px solid var(--paper-18);
   }
 
-  /* ==== 幕 ① 承接開場的口 ================================================ */
-
-  .hero {
-    position: relative;
-    min-height: 100svh;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    justify-items: center;
+  .sec__more {
+    display: inline-flex;
     align-items: center;
-    gap: var(--s4);
-    padding: 104px calc(var(--gutter) + var(--rail)) var(--s5);
-    /* 影格以外的東西吃掉的高度：上下留白、標籤、片門讀數、捲動提示與各段間距。
-       量出來約 267px，取 280 留餘裕。 */
-    --chrome: 280px;
-  }
-
-  .hero__label {
-    align-self: end;
-    letter-spacing: 0.16em;
-  }
-
-  .hero__gate {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    /* 寬度由**剩下的高度**反推，不是憑感覺挑的：
-       4:5 的直式框長得比寬快，用 vw 訂尺寸的話，13 吋筆電（1440×720）
-       會把「往下」的提示整個推到摺線以下 —— 一個沒人看得到的捲動提示
-       等於沒有做。0.8 = 4/5，把高度預算換成寬度。 */
-    width: min(calc((100svh - var(--chrome)) * 0.8), 46vw, 420px);
-    min-width: 208px;
-  }
-
-  .hero__rail,
-  .hero__foot {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: var(--s3);
-  }
-
-  .hero__rail-r,
-  .hero__foot-r {
-    text-align: right;
-  }
-
-  .hero__foot-c {
+    min-height: 26px;
     color: var(--paper-78);
-    letter-spacing: 0.14em;
-    text-align: center;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
-  .hero__marks {
-    display: flex;
-    gap: 6px;
+  /* ==== ① 主張 =========================================================== */
+
+  /* 不撐滿一屏、不垂直置中：置中會在手機上空出半屏黑，
+     而且把「三件精選」整段推到摺線以下。靠上排，精選的標頭在 1440×900 剛好露出摺線。 */
+  .hero {
+    padding-top: clamp(136px, 20vh, 196px);
+    padding-bottom: clamp(48px, 8vh, 84px);
   }
 
-  .hero__mark {
-    width: 17px;
-    height: 17px;
-    display: grid;
-    place-items: center;
-    border: 1px solid var(--paper-18);
-    border-radius: 50%;
-    font-size: 8px;
-    line-height: 1;
-    color: var(--paper-58);
-  }
-
-  .hero__frame {
-    position: relative;
-    aspect-ratio: 4 / 5;
-    background: var(--ink-lift);
+  .hero__card {
+    width: 100%;
+    /* 拉開時 clip-path 會裁掉框外的東西 —— 留一圈內距給按鈕的焦點框，
+       拉開之後 about.ts 會把 clip-path 換成 none。 */
+    padding: 6px;
+    margin: -6px;
     will-change: clip-path;
   }
 
-  .hero__frame :global(.ph),
-  .hero__frame :global(.ph-img) {
-    position: absolute;
-    inset: 0;
+  /* 銀幕從中線拉開。閉合狀態只在「開場真的會播」時才下 ——
+     沒有 JS、回訪、減少動態時，主張一開始就在。 */
+  :global(html[data-js]:not([data-no-intro])) .hero__card {
+    clip-path: polygon(50% 0%, 50% 0%, 50% 100%, 50% 100%);
+  }
+
+  .hero__h {
+    font-family: var(--font-display);
+    font-weight: 200;
+    /* 上限由「最長那一行（8 個全形字）要在 1440 版心裡一行放完」反推；
+       手機上每行 7–8 字，375px 時 2.3rem ≈ 37px × 8 = 296px，放得進 335px 的版心。 */
+    font-size: clamp(2.3rem, 7.4vw, 6rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+
+  .hero__line {
+    display: block;
+  }
+
+  .hero__intro {
+    margin-top: var(--s5);
+    max-width: 36ch;
+    color: var(--paper-78);
+  }
+
+  .hero__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s5);
+    margin-top: var(--s5);
+  }
+
+  .hero__facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+
+  .hero__acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s3) var(--s4);
+    margin-top: var(--s6);
+  }
+
+  .hero__acts .btn {
+    min-height: 44px;
+  }
+
+  .hero__mail {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-left: var(--s2);
+    color: var(--paper-78);
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 767px) {
+    .hero {
+      padding-top: 120px;
+    }
+    .hero__mail {
+      margin-left: 0;
+    }
+  }
+
+  /* ==== ② 三件精選 ======================================================== */
+
+  .pick {
+    display: grid;
+    gap: var(--s5);
+    padding-block: clamp(40px, 7vh, 72px);
+    border-bottom: 1px solid var(--paper-08);
+  }
+
+  .pick:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .pick {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      gap: var(--s7);
+      align-items: start;
+    }
+  }
+
+  .pick__n {
+    color: var(--paper-58);
+  }
+
+  .pick__name {
+    margin-top: var(--s3);
+    font-family: var(--font-display);
+    font-weight: 200;
+    font-size: clamp(2rem, 4.2vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+
+  .pick__dl {
+    margin-top: var(--s5);
+    border-top: 1px solid var(--paper-08);
+  }
+
+  .pick__row {
+    display: grid;
+    grid-template-columns: 5.5em minmax(0, 1fr);
+    gap: var(--s3);
+    padding-block: var(--s3);
+    border-bottom: 1px solid var(--paper-08);
+  }
+
+  .pick__row dt {
+    padding-top: 0.42em;
+  }
+
+  .pick__row dd {
+    font-size: clamp(0.98rem, 1.15vw, 1.08rem);
+    line-height: 1.68;
+    color: var(--paper-78);
+    max-width: 52ch;
+  }
+
+  /* 窄螢幕：標籤疊到句子上面，把整行寬度還給句子 */
+  @media (max-width: 559px) {
+    .pick__row {
+      grid-template-columns: 1fr;
+      gap: var(--s1);
+    }
+    .pick__row dt {
+      padding-top: 0;
+    }
+  }
+
+  /* 第三句是答案，亮一級 */
+  .pick__row:last-child dd {
+    color: var(--paper);
+  }
+
+  .pick__acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s3) var(--s5);
+    margin-top: var(--s5);
+  }
+
+  .pick__acts .btn {
+    min-height: 44px;
+  }
+
+  .pick__repo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--paper-78);
+  }
+
+  .pick__media {
+    margin: 0;
+  }
+
+  .pick__frame {
+    position: relative;
+  }
+
+  .pick__v {
+    display: block;
     width: 100%;
-    height: 100%;
+    aspect-ratio: 16 / 10;
     object-fit: cover;
-    aspect-ratio: auto !important;
-    border: 0;
+    object-position: top center;
+    background: var(--ink-lift);
+  }
+
+  .pick__cap {
+    margin-top: var(--s2);
   }
 
   /* 片門角標 —— 與舞台影格同一套語彙 */
@@ -333,201 +474,62 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
   .br--bl { bottom: -1px; left: -1px; border-bottom-width: 1px; border-left-width: 1px; }
   .br--br { bottom: -1px; right: -1px; border-bottom-width: 1px; border-right-width: 1px; }
 
-  /* 銀幕從中線拉開。起始的閉合狀態只在「開場真的會播」時才下 ——
-     沒有 JS（html 沒有 data-js）就直接看得到照片，不會是一片空白。 */
-  :global(html[data-js]:not([data-no-intro])) .hero__frame {
-    clip-path: polygon(50% 0%, 50% 0%, 50% 100%, 50% 100%);
-  }
-
-  .hero__cue {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s2);
-    align-self: start;
-    min-height: 26px;
-    padding-inline: 3px;
-    color: var(--paper-58);
-    transition:
-      color var(--t-base) var(--ease-out),
-      opacity var(--t-base) var(--ease-out);
-  }
-
-  .hero__cue:hover,
-  .hero__cue:focus-visible {
-    color: var(--paper);
-  }
-
-  /* 捲下去之後提示就沒有意義了 */
-  .hero__cue[data-gone] {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .hero__cue-i {
-    animation: cue 2.4s var(--ease-io) infinite;
-  }
-
-  /* 平板：高度多得是，46vw 卻只給 353px —— 版面看起來不是克制，是沒填滿。
-     放寬 vw 的限制，讓 420px 的上限真的生效。 */
-  @media (min-width: 768px) and (max-width: 1023px) {
-    .hero__gate {
-      width: min(calc((100svh - var(--chrome)) * 0.8), 58vw, 420px);
+  /* 手機：名字之後先看畫面，再讀三句 —— 沒看到東西長什麼樣，三句話沒有錨點 */
+  @media (max-width: 1023px) {
+    .pick__text {
+      display: contents;
     }
+    .pick__n { order: 1; }
+    .pick__name { order: 2; margin-top: calc(-1 * var(--s4)); }
+    .pick__media { order: 3; }
+    .pick__dl { order: 4; margin-top: 0; }
+    .pick__acts { order: 5; margin-top: calc(-1 * var(--s3)); }
   }
 
-  /* 手機：46vw 會讓臉縮成一張郵票（375px 螢幕上只有 172px 寬）。
-     直式螢幕的高度預算反而寬裕，改讓寬度說了算。 */
-  @media (max-width: 767px) {
-    .hero {
-      padding-top: 88px;
-      --chrome: 250px;
-    }
-    .hero__gate {
-      width: min(calc((100svh - var(--chrome)) * 0.8), 82vw);
-    }
-  }
+  /* ==== ③ 能做什麼 ======================================================== */
 
-  @keyframes cue {
-    0%, 62%, 100% { transform: translateY(0); }
-    78% { transform: translateY(4px); }
-  }
-
-  /* ==== 幕 ② 照片牆 ====================================================== */
-
-  /* 兩軌交錯的階梯，不是等寬卡片牆 —— 一整排同尺寸的圓角方塊是
-     生成式預設美學的樣子，不是相簿的樣子。右軌整體下沉，
-     再用 padding 讓相鄰兩張不同寬，四張照片就沒有兩張一樣大。 */
-  .wall {
+  .can__i {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(40px, 8vh, 96px) var(--s6);
-    align-items: start;
-    margin-top: var(--s6);
-  }
-
-  .wall__i:nth-child(2n) {
-    margin-top: clamp(36px, 13vh, 150px);
-  }
-
-  .wall__i:nth-child(4n + 1) {
-    padding-right: clamp(0px, 5vw, 84px);
-  }
-
-  .wall__i:nth-child(4n) {
-    padding-left: clamp(0px, 7vw, 112px);
-  }
-
-  .wall__cap {
-    margin-top: var(--s2);
-    color: var(--paper-58);
-  }
-
-  @media (max-width: 767px) {
-    .wall {
-      grid-template-columns: 1fr;
-      gap: var(--s6);
-    }
-    .wall__i {
-      margin-top: 0 !important;
-      padding: 0 !important;
-    }
-    /* 手機沒有兩軌可以交錯，改用寬度與對齊交替 */
-    .wall__i:nth-child(2n) {
-      width: 72%;
-      margin-left: auto !important;
-    }
-    .wall__i:nth-child(2n + 1) {
-      width: 88%;
-    }
-  }
-
-  /* ==== 幕 ③ 自我介紹 ==================================================== */
-
-  .who__intro {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: var(--s3) var(--s4);
-    margin-top: var(--s6);
-  }
-
-  .who__am {
-    color: var(--paper-58);
-  }
-
-  .who__name {
-    display: block;
-  }
-
-  .who__cols {
-    display: grid;
-    gap: var(--s5);
-    margin-top: var(--s6);
+    gap: var(--s2) var(--s6);
+    padding-block: var(--s5);
+    border-bottom: 1px solid var(--paper-08);
   }
 
   @media (min-width: 900px) {
-    .who__cols {
-      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
-      gap: var(--s7);
+    .can__i {
+      grid-template-columns: minmax(160px, 0.6fr) minmax(0, 1.4fr) minmax(180px, 0.7fr);
+      align-items: baseline;
     }
   }
 
-  .who__lede {
-    max-width: 22ch;
+  .can__detail,
+  .pick__row dd,
+  .hero__intro {
+    text-wrap: pretty;
   }
 
-  .who__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s4);
-  }
-
-  /* --- 原則：註腳，不是宣言 --------------------------------------------- */
-
-  .creed {
-    display: grid;
-    gap: var(--s5) var(--s6);
-    margin-top: clamp(48px, 9vh, 96px);
-    padding-top: var(--s5);
-    border-top: 1px solid var(--paper-08);
-  }
-
-  @media (min-width: 768px) {
-    .creed {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 1180px) {
-    .creed {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  .creed__i {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s2);
-  }
-
-  .creed__n {
-    color: var(--red);
-  }
-
-  .creed__q {
+  .can__what {
     font-family: var(--font-display);
     font-weight: 300;
-    font-size: clamp(1rem, 1.5vw, 1.2rem);
-    line-height: 1.5;
-    letter-spacing: -0.01em;
+    font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
   }
 
-  .creed__s {
-    color: var(--paper-58);
-    font-style: normal;
+  .can__proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s1) var(--s4);
   }
 
-  /* ==== 幕 ④ 學經歷 ====================================================== */
+  .can__proof a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: var(--paper-78);
+  }
+
+  /* ==== ④ 學經歷 ========================================================== */
 
   .path {
     margin-top: var(--s5);
@@ -578,8 +580,6 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
     white-space: nowrap;
   }
 
-  /* 還沒填的列：跟圖片一樣走「打樣」語彙 —— 看起來像等著填的欄位，
-     不像壞掉，更不假裝成真的資歷。 */
   .path__i.is-todo {
     border-left: 1px dashed var(--paper-18);
     padding-left: var(--s4);
@@ -604,29 +604,7 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
     }
   }
 
-  /* --- 工具 -------------------------------------------------------------- */
-
-  .tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--s3) var(--s5);
-    margin-top: var(--s5);
-  }
-
-  .tools__list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s2) var(--s3);
-  }
-
-  .tools__i {
-    padding: 7px 11px;
-    border: 1px solid var(--paper-08);
-    color: var(--paper-78);
-  }
-
-  /* ==== 幕 ⑤ 信箱 ======================================================== */
+  /* ==== ⑤ 信箱 ============================================================ */
 
   .end__outro {
     margin-top: var(--s6);
@@ -704,13 +682,9 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
       opacity: 1;
       transform: none;
     }
-    .hero__cue-i {
-      animation: none;
-    }
   }
 
-  /* 列印沒有捲動，IntersectionObserver 永遠不會替下半頁解鎖 ——
-     不解掉這一條，印出來的會是一張只有臉的紙。 */
+  /* 列印沒有捲動，IntersectionObserver 永遠不會替下半頁解鎖 */
   @media print {
     :global(html[data-js]) [data-rise] {
       opacity: 1 !important;

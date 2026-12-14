@@ -52,6 +52,14 @@ export interface Project {
    * 只篩出一件的選項不是篩選，是噪音。
    */
   cat: '建檔' | '展示' | '學習' | '分析' | '工具';
+  /** 原始碼。公開 repo 才填，私有或沒有就不寫，不給死連結。 */
+  repo?: string;
+  /**
+   * 首頁精選：有這欄的才上首頁，依 order 排。
+   * 三句固定格式：它在問什麼／怎麼量／量出什麼。
+   * 每句裡的數字都要點進去數得到，出處寫在各筆的註解。
+   */
+  pitch?: { order: number; ask: string; how: string; found: string };
 }
 
 export const PROJECTS: Project[] = [
@@ -61,10 +69,21 @@ export const PROJECTS: Project[] = [
     latin: 'MI ESPANOL',
     kind: '西語學習網站',
     short: 'Mi Español',
-    // 2026-09-29 實測：主站導覽列 9 個分頁（「今天」＋編號 1–8），intro.html 有 10 個 .scene。
-    desc: '九個分區的西班牙語自學站，另配一支十幕的導覽頁。完成度最高，也是唯一打算拿出去賣的。',
+    // 2026-12-14 實測 miespanol.app：導覽列 TABS 10 筆（11 月加了「考試」區）；
+    // og:description 寫 14 個對話場景、362 張單字卡；口說辨識語言 es-MX。
+    // 舊網址 mi-espanol-web.vercel.app 會 308 轉到這裡，直接連正本。
+    // 「唯一打算拿出去賣的」拿掉：唱片架模板與衣櫃後來也走上賣的路，這句已經不成立。
+    desc: '每天五分鐘的西班牙語自學站：十個分區、14 個對話場景、362 張單字卡，口說用語音辨識逐字比對。',
     status: 'live',
-    href: 'https://mi-espanol-web.vercel.app',
+    href: 'https://miespanol.app',
+    repo: 'https://github.com/Chen931222/mi-espanol-web',
+    pitch: {
+      order: 3,
+      ask: '自學的人，能不能每天開口講五分鐘西班牙文？',
+      // 計數記的是「開始」「做完」各被按了幾次（evAct('start'/'done') → /api/feedback），不是人數。
+      how: '口說用瀏覽器語音辨識（es-MX）跟目標句逐字比對；站上有匿名計數，記下「開始」和「做完」各按了幾次。',
+      found: '還在量。站已經上線、有自己的網域；人數夠了，再把數字寫上來。',
+    },
     year: 2026,
     tags: ['學習', '產品', '導覽頁'],
     cover: null,
@@ -138,9 +157,19 @@ export const PROJECTS: Project[] = [
     kind: '拼場共租平台',
     short: 'OASIS 綠洲',
     // 文案取自站主自己寫的 README 第一段：「想用一個空間，但一個人租太貴。」
-    desc: '想用練團室但一個人租太貴——發起拼場，揪人、分攤、排程讓平台喬好。大二的期末專題，57 個測試、CI，一路做到上線。',
+    // 2026-12-14 實數：repo HEAD 8b15d71 的 tests/ 四個檔共 65 個 test_ 函式；
+    // GitHub Actions「Tests & Lint」對同一個 commit 跑過，結果 success。
+    desc: '想用練團室但一個人租太貴——發起拼場，揪人、分攤、排程讓平台喬好。大二的期末專題，65 個測試、CI，一路做到上線。',
     status: 'live',
     href: 'https://oasis-green.onrender.com',
+    repo: 'https://github.com/Chen931222/Oasis-green',
+    pitch: {
+      order: 2,
+      ask: '想用練團室，但一個人租太貴。能不能讓平台幫忙揪人、分攤、排時間？',
+      // CI 的 DATABASE_URL 設空字串、改用 SQLite 跑；workflow 只在推 main／develop 與對 main 的 PR 觸發。
+      how: 'FastAPI＋PostgreSQL 寫後端，65 個自動化測試；每次推上 main，CI 用 SQLite 重跑一遍。',
+      found: '大二期末專題，做到上線，不只是交作業。免費主機，第一次打開要等約 30 秒。',
+    },
     year: 2026,
     tags: ['產品', '全端', '期末專題'],
     cover: null,
@@ -156,9 +185,20 @@ export const PROJECTS: Project[] = [
     short: '政策沙盤',
     // 定位是「explorable explanation」：不是決策工具，是把論點做成可以親手驗證的展覽。
     // 2026-07-29 掛上時事：外送專法 7/21 上路，FIG.04 模擬「每單保底 45 元誰買單」。
-    desc: '外送專法剛上路：每單保底 45 元，誰買單？六十個會自己盤算的模擬外送員、校準到台灣真實數據——把「演算法就是一種重分配政策」做成看得見的證明。',
+    // 「剛上路」改「上路後」：專法 2026-07-21 施行，到年底已經不是剛上路。
+    desc: '外送專法上路後：每單保底 45 元，誰買單？六十個會自己盤算的模擬外送員、校準到台灣真實數據——把「演算法就是一種重分配政策」做成看得見的證明。',
     status: 'live',
     href: 'https://policy-sandbox-ashen.vercel.app',
+    repo: 'https://github.com/Chen931222/policy-sandbox',
+    // 2026-12-14 實跑 node tests.mjs：49 PASS／0 FAIL。0.188 → 0.255 是 exhibit.html 的原文；
+    // 0.146 是測試裡寫明「站上揭露的唯一例外」（不按個人差異加權時，衝效率反而比較平均）。
+    pitch: {
+      order: 1,
+      ask: '同一群外送員、同樣的稅率，只換平台的派單規則，所得分配會差多少？',
+      how: '60 個各自盤算的模擬外送員，校準到台灣數據；49 條測試把站上寫的每個數字釘住。',
+      // 0.146 在線上 /methods（2 處），/exhibit 沒有 —— 所以寫「方法頁」，不寫「站上」。
+      found: '吉尼係數從 0.188 升到 0.255。唯一的反例（0.146）也寫在方法頁，沒有藏起來。',
+    },
     year: 2026,
     tags: ['模擬', '多智能體', '期末專題'],
     cover: null,
