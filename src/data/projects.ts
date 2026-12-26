@@ -28,7 +28,7 @@ export interface Project {
   /**
    * 舞台左側巨型襯線顯示的短名。
    *
-   * 跟 name 分開，是因為索引頁要完整名稱（「CPE 必考一星 49 題」），
+   * 跟 name 分開，是因為索引頁要完整名稱（「OASIS 綠洲 探索空間」），
    * 而舞台上那個字級只放得下 4–6 個字。上限由「最長的一筆要放得進名字欄」反推。
    */
   short: string;
@@ -117,30 +117,32 @@ export const PROJECTS: Project[] = [
   // 要復原就把資料補回這裡。收錄的判準：這件裡面有沒有一個自己解掉的問題。
   {
     slug: 'wardrobe',
-    name: '我的衣櫃',
-    latin: 'WARDROBE',
-    kind: '衣物畫廊',
-    short: '我的衣櫃',
-    desc: '把每一件衣服當成展品拍照陳列，是穿搭站的資料底層。',
+    // slug 沿用舊名：素材檔名跟著它走。
+    // 2026-12-26 對過 pairthis.app：原本的衣物畫廊已經改成這個穿搭網站，
+    // 舊網址 wardrobe-gallery.vercel.app 打開也是它，直接連正本。
+    name: 'PairThis 搭這件',
+    latin: 'PAIRTHIS',
+    kind: '穿搭網站',
+    short: 'PairThis',
+    desc: '用你已有的衣服，照今天的天氣搭一套，告訴你為什麼。不用註冊，打一句「上課，不要外套」就重新挑。',
     status: 'live',
-    href: 'https://wardrobe-gallery.vercel.app',
+    href: 'https://pairthis.app',
     year: 2026,
-    tags: ['建檔', '攝影', '畫廊'],
+    tags: ['產品', '穿搭', '天氣'],
     cover: null,
     still: null,
     video: null,
-    // 原本是「建檔」。書櫃與唱片架撤下後，那一類只剩這一件 ——
-    // 照本檔案自己的規矩，只篩得出一件的選項不是篩選，是噪音。
-    // 「建檔」這個字沒有消失：它還在上面的 tags 裡，也還是關於我那段的主詞。
-    cat: '展示',
+    cat: '工具',
   },
   {
     slug: 'cpe49',
-    name: 'CPE 必考一星 49 題',
-    latin: 'CPE 49',
-    kind: '程式檢定題解',
-    short: 'CPE 49 題',
-    desc: '大學程式能力檢定的題目與 Python 解法詳解。',
+    // 2026-12-26 對過線上題庫：CPE56 選集 14 類共 56 題，另留舊一星 49 題，兩份都有逐行 Python 解法。
+    // 兩份題目有沒有重複沒對過，不要加總。
+    name: 'CPE 衝刺站',
+    latin: 'CPE TRAINER',
+    kind: '程式檢定題庫',
+    short: 'CPE 衝刺站',
+    desc: '大學程式能力檢定的練習站：CPE56 選集 56 題，另有舊一星 49 題，每題附思路和逐行 Python 解法。',
     status: 'live',
     href: 'https://cpe49-trainer.vercel.app',
     year: 2026,

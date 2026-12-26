@@ -124,5 +124,5 @@ export const MORE: { img: string; href: string; name: Bi; p: Bi }[] = [
   { img: 'mx5', href: 'https://dream-car-garage.chenchen931222.workers.dev', name: ['Dream Garage', '夢想車庫'], p: ['A 360° configurator for nine cars. One of them is mine.', '九台車的 360° 配置器，其中一台是真的。'] },
   { img: 'parking', href: 'https://parking-exhibit.vercel.app', name: ['Parking Lot as a Data Structure', '停車場即資料結構'], p: ['To get one car out you move four. A stack, a queue and a tree, in 3D.', '取一台車，先挪四台。堆疊、佇列、搜尋樹做成 3D 停車場。'] },
   { img: 'room', href: 'https://room-sepia.vercel.app', name: ['Room', '房間'], p: ['My actual room, as a scrolling index of things I’m working on.', '我的房間。往下滾，每件物品通向一個計畫。'] },
-  { img: 'cpe', href: 'https://cpe49-trainer.vercel.app', name: ['CPE 49', 'CPE 必考一星 49 題'], p: ['The 49 one-star exam problems, solved in Python.', '程式能力檢定一星 49 題的 Python 題解。'] },
+  { img: 'cpe', href: 'https://cpe49-trainer.vercel.app', name: ['CPE Trainer', 'CPE 衝刺站'], p: ['The 56-problem set for Taiwan’s CPE coding exam, solved line by line in Python.', '程式能力檢定 CPE56 選集，56 題都有逐行 Python 解法。'] },
 ];
