@@ -1,8 +1,23 @@
 ---
-import Base from '../layouts/Base.astro';
-import Intro from '../components/Intro.astro';
-import About from '../components/About.astro';
+/**
+ * 首頁：成果優先（2026-12-26 站主定）。
+ * 讀者是面試官：第一眼給「有多少人看」，再給怎麼做到的，最後才是車。
+ * 自成一頁，不走 Base.astro —— 那一套的開場、軌道、選單是舊首頁的語言。
+ */
+import { Font } from 'astro:assets';
+import T from '../components/T.astro';
 import { SITE } from '../data/site';
+import { CHANNEL, PAIRTHIS, HERO, VIDEOS, HOW, AWARDS, WARDROBE, TESTED, MORE } from '../data/home';
+import '../styles/home.css';
+
+const mail = `mailto:${SITE.contact.email}`;
+const links = SITE.contact.links.filter((l) => l.href);
+const github = links.find((l) => l.label === 'GITHUB')!.href;
+const linkedin = links.find((l) => l.label === 'LINKEDIN')!.href;
+const media = (n: string) => `/media/home/${n}.webp`;
+const title = '朱亞承 Chu Ya-Cheng';
+const description =
+  '朱亞承，中興大學資訊管理學系。YouTube 頻道 33 天 50 萬次觀看；做過 PairThis、政策沙盤、OASIS 等網站。';
 
 // 給搜尋引擎與 AI 引用的身分卡：只放站上已經公開寫出來的事。
 const person = {
@@ -11,20 +26,176 @@ const person = {
   name: `${SITE.name.zh.a}${SITE.name.zh.b}`,
   alternateName: `${SITE.name.latin.a} ${SITE.name.latin.b}`,
   url: Astro.site ? new URL('/', Astro.site).href : undefined,
-  email: `mailto:${SITE.contact.email}`,
-  alumniOf: {
-    '@type': 'CollegeOrUniversity',
-    name: 'National Chung Hsing University',
-    alternateName: '國立中興大學',
-  },
-  sameAs: SITE.contact.links.filter((l) => l.href).map((l) => l.href),
+  email: mail,
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'National Chung Hsing University', alternateName: '國立中興大學' },
+  sameAs: [...links.map((l) => l.href), CHANNEL],
 };
 ---
 
-<!-- 首頁＝開場動畫 → 主張 → 三件精選 → 能做什麼 → 學經歷 → 信箱。
-     2026-12-14 站主選「最快抓到重點」：讀者是雇主與教授，答案先給。 -->
-<Base title="首頁" description={SITE.home.description} intro bare>
-  <script type="application/ld+json" set:html={JSON.stringify(person)} />
-  <Intro />
-  <About />
-</Base>
+<!doctype html>
+<html lang="zh-Hant" data-l="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <link rel="canonical" href={new URL('/', Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <Font cssVariable="--f-geist" preload />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" />
+    <!-- 在第一格畫面前決定語言，不然會閃一下。選過的優先，其次看瀏覽器語言。 -->
+    <script is:inline>
+      (function () {
+        var l = null;
+        try { l = localStorage.getItem('lang'); } catch (e) {}
+        if (l !== 'en' && l !== 'zh') l = /^zh/i.test(navigator.language || 'zh') ? 'zh' : 'en';
+        document.documentElement.dataset.l = l;
+        document.documentElement.lang = l === 'zh' ? 'zh-Hant' : 'en';
+      })();
+    </script>
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
+  </head>
+
+  <body>
+    <a class="skip" href="#main"><T t={['Skip to content', '跳到主要內容']} /></a>
+
+    <header class="nav">
+      <div class="w">
+        <a class="logo" href="/"><T t={['Chu Ya-Cheng', '朱亞承']} /></a>
+        <nav>
+          <a class="hide-s" href="#work"><T t={['Work', '作品']} /></a>
+          <a class="hide-s" href={github}>GitHub</a>
+          <a class="hide-s" href={linkedin}>LinkedIn</a>
+          <a class="on" href={mail}><T t={['Email', '寫信']} /></a>
+        </nav>
+        <button class="lang" type="button" data-lang><span class="en" lang="zh-Hant">中文</span><span class="zh" lang="en">English</span></button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="top" id="about">
+        <div class="w">
+          <div class="hd">
+            <h1><T t={HERO.title} /></h1>
+            <div class="side">
+              <p><T t={HERO.intro} /></p>
+              <div class="cta">
+                <a class="btn p" href={CHANNEL}><T t={['Watch the channel', '看頻道']} /></a>
+                <a class="btn" href={mail}><T t={['Write to me', '寫信給我']} /></a>
+              </div>
+            </div>
+          </div>
+          <div class="vids">
+            {VIDEOS.map((v) => (
+              <a href={`https://www.youtube.com/watch?v=${v.id}`}>
+                <span class="ph"><img src={media(v.img)} width="900" height="506" alt="" /></span>
+                <span class="cp"><b><T t={v.views} /></b><span class="d"><T t={v.name} /></span></span>
+              </a>
+            ))}
+          </div>
+          <p class="src"><T t={HERO.source} /></p>
+        </div>
+      </section>
+
+      <section>
+        <div class="w">
+          <h2><T t={['How I made that many that fast', '為什麼做得這麼快']} /></h2>
+          <div class="g3">
+            {HOW.map((s) => (<div><h3><T t={s.h} /></h3><p><T t={s.p} /></p></div>))}
+          </div>
+        </div>
+      </section>
+
+      <section id="awards">
+        <div class="w">
+          <h2><T t={['Three team awards, one more final', '三個團隊獎，一個決賽入圍']} /></h2>
+          <div class="aw">
+            {AWARDS.map((a) => {
+              const Row = a.href ? 'a' : 'div';
+              return (
+                <Row class="row" href={a.href}>
+                  <b class="rk"><T t={a.rank} /></b>
+                  <span><b><T t={a.name} /></b><span class="d"><T t={a.at} /></span></span>
+                  <span class="ro"><T t={a.role} /></span>
+                  {a.href && <i aria-hidden="true">↗</i>}
+                </Row>
+              );
+            })}
+          </div>
+          <p class="src"><T t={['The three awards link to the official results.', '三個獎都連到官方得獎名單。']} /></p>
+        </div>
+      </section>
+
+      <section id="work">
+        <div class="w pt">
+          <a class="ph" href={PAIRTHIS} aria-label="PairThis"><img src={media('wardrobe')} width="640" height="1092" alt="" loading="lazy" /></a>
+          <div>
+            <h2><T t={WARDROBE.title} /></h2>
+            <p><T t={WARDROBE.what} /></p>
+            <dl>
+              {WARDROBE.stats.map((s) => (<div><dt>{s.n}</dt><dd><T t={s.l} /></dd></div>))}
+            </dl>
+            <p><T t={WARDROBE.honest} /></p>
+            <a class="btn" href={PAIRTHIS}><T t={['Open PairThis', '打開 PairThis']} /></a>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="w">
+          <h2><T t={['Built to be checked', '經得起檢查的程式']} /></h2>
+          <div class="two">
+            {TESTED.map((p) => (
+              <a href={p.href}>
+                <span class:list={['ph', { cream: p.cream }]}><img src={media(p.img)} alt="" loading="lazy" /></span>
+                <span class="cp"><b><T t={p.name} /></b><span class="d"><T t={p.p} /></span></span>
+              </a>
+            ))}
+          </div>
+          <div class="list" data-peek>
+            {MORE.map((p) => (
+              <a href={p.href} data-img={media(p.img)}><b><T t={p.name} /></b><span class="d"><T t={p.p} /></span><i aria-hidden="true">↗</i></a>
+            ))}
+          </div>
+          <p class="all">
+            <a href="/work/list"><T t={['All projects (in Chinese)', '全部作品與說明']} /></a>
+            <a href="/method"><T t={['How I work (in Chinese)', '我怎麼做事']} /></a>
+          </p>
+        </div>
+      </section>
+
+      <section class="end">
+        <div class="w">
+          <div class="car">
+            <canvas data-car width="1124" height="487" role="img" aria-label="1993 Mercedes-Benz C220"></canvas>
+            <p><T t={['My 1993 Mercedes C220. Drag to turn it.', '我的 1993 賓士 C220。拖著它轉。']} /></p>
+          </div>
+          <div>
+            <h2><T t={['Ask me what worked and what didn’t.', '想知道哪些有用、哪些沒用，問我。']} /></h2>
+            <a class="btn p" href={mail}>{SITE.contact.email}</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="w ft">
+      <span>© 2026 <T t={['Chu Ya-Cheng', '朱亞承']} /></span>
+      <a href="https://creativecommons.org/licenses/by/4.0/"><T t={['Car model by Nieve5677, CC BY 4.0, modified', '車的 3D 模型：Nieve5677，CC BY 4.0，有改作']} /></a>
+      <span class="so"><a href={github}>GitHub</a><a href={linkedin}>LinkedIn</a><a href={CHANNEL}>YouTube</a></span>
+    </footer>
+
+    <div class="peek" data-peek-box aria-hidden="true"><img alt="" /></div>
+    <script>
+      import '../lib/home';
+    </script>
+  </body>
+</html>

@@ -24,3 +24,7 @@ node_modules/
 tools/
 
 .claude/
+
+# 改版時的參考截圖與樣張，不是網站內容。
+refs/
+/*.html
