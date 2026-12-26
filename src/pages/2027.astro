@@ -1,0 +1,144 @@
+---
+/** 2027 年的計畫：時間軸、三個目標、競賽、日期。內容在 data/plan.ts。 */
+import Plain from '../layouts/Plain.astro';
+import T from '../components/T.astro';
+import type { Bi } from '../data/home';
+import { LANES, GOALS, CONTESTS, DATES } from '../data/plan';
+import '../styles/plan.css';
+
+type D = readonly [number, number];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const at = ([m, d]: D) => ((Date.UTC(2027, m - 1, d) - Date.UTC(2027, 0, 1)) / 864e5 / 365) * 100;
+const iso = ([m, d]: D) => `2027-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+const day = ([m, d]: D): Bi => [`${d} ${MON[m - 1]}`, `${m}/${d}`];
+const span = (a: D, b?: D): Bi => (b ? [`${day(a)[0]} – ${day(b)[0]}`, `${day(a)[1]} – ${day(b)[1]}`] : day(a));
+const months = MON.map((en, i) => ({ en, zh: `${i + 1} 月`, x: at([i + 1, 1]) }));
+---
+
+<Plain
+  title="2027 計畫 — 朱亞承 Chu Ya-Cheng"
+  description="朱亞承 2027 年的目標：CPE 答對 3 題、iPAS 資安工程師考到中級、西班牙文過 DELE A2，還有打算參加的資安競賽。"
+  path="/2027"
+>
+  <main id="main" class="plan">
+    <section class="top">
+      <div class="w">
+        <div class="hd">
+          <h1><T t={['My plan<br>for 2027', '2027 年<br>的計畫']} /></h1>
+          <div class="side">
+            <p><T t={['Pass a coding exam, a security certificate and a Spanish exam, and enter one security contest. These are plans, not results yet.', '程式、資安、西班牙文各考過一張，再參加一場資安競賽。這些是計畫，還不是成績。']} /></p>
+            <p class="next" data-next hidden>
+              <b data-days></b>
+              <span><T t={['days to the next exam', '天後，下一場考試']} /><br /><span data-what></span></span>
+            </p>
+          </div>
+        </div>
+
+        <figure class="year">
+          <div class="axis" aria-hidden="true">
+            {months.map((m) => (<span style={`left:${m.x}%`}><span class="en">{m.en}</span><span class="zh">{m.zh}</span></span>))}
+          </div>
+          <div class="lanes">
+            <div class="grid" aria-hidden="true">
+              {months.map((m) => (<i style={`left:${m.x}%`}></i>))}
+              <i class="today" data-today hidden></i>
+            </div>
+            {LANES.map((l) => (
+              <div class:list={['lane', { est: l.est }]}>
+                <b><T t={l.name} /></b>
+                <div class="track">
+                  {l.bars.map((b) => (
+                    <i class:list={['bar', { side: b.side }]} style={`left:${at(b.from)}%;width:${at(b.to) - at(b.from)}%`} title={span(b.from, b.to)[1]}></i>
+                  ))}
+                  <i class="dot" style={`left:${at(l.dot)}%`}></i>
+                  <span class="lab" style={`left:${at(l.dot)}%`}>{l.what && <T t={l.what} />}<T t={day(l.dot)} /></span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <figcaption class="key">
+            <span><i class="dot"></i><T t={['Exam', '考試']} /></span>
+            <span><i class="bar"></i><T t={['Main focus', '這段時間的主力']} /></span>
+            <span><i class="bar side"></i><T t={['Alongside', '同時準備']} /></span>
+            <span class="est"><i class="bar"></i><T t={['2027 date not out, based on 2026', '日期還沒公布，照 2026 年推的']} /></span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <div class="w">
+        <h2><T t={['Three goals', '給自己的三個目標']} /></h2>
+        <div class="g3 goals">
+          {GOALS.map((g) => (
+            <div>
+              <h3><T t={g.name} /></h3>
+              <b><T t={g.goal} /></b>
+              <span class="when"><T t={g.date} /></span>
+              <p><T t={g.how} /></p>
+              <div class="cta">{g.links.map((k) => (<a class="btn" href={k.href}><T t={k.t} /></a>))}</div>
+            </div>
+          ))}
+        </div>
+        <p class="src"><T t={['I built all four of these sites. They are in Chinese.', '這四個網站都是我自己做的。']} /></p>
+      </div>
+    </section>
+
+    <section>
+      <div class="w">
+        <h2><T t={['Contests and courses', '競賽和課程']} /></h2>
+        <div class="aw co">
+          {CONTESTS.map((x) => (
+            <a class="row" href={x.href}>
+              <span class="ro"><T t={x.state} /></span>
+              <span><b><T t={x.name} /></b><span class="d"><T t={x.p} /></span></span>
+              <span class="lk"><T t={x.link} /></span>
+              <i aria-hidden="true">↗</i>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="w">
+        <h2><T t={['Dates', '報名和考試日期']} /></h2>
+        <ol class="dates">
+          {DATES.map((x) => (
+            <li class:list={[{ exam: x.exam }]} data-end={iso(x.to ?? x.from)} data-exam={x.exam ? iso(x.from) : undefined}>
+              <time datetime={iso(x.from)}><T t={span(x.from, x.to)} /></time>
+              <span data-t><T t={x.t} /></span>
+              {x.est && <em><T t={['estimate', '推估']} /></em>}
+            </li>
+          ))}
+        </ol>
+        <p class="src"><T t={['Checked against the official sites on 26 December 2026. Estimates follow the 2026 dates.', '2026 年 12 月 26 日對過官方網站。標「推估」的照 2026 年推，公布後再改。']} /></p>
+        <p class="all"><a href="/"><T t={['Back to home', '回首頁']} /></a></p>
+      </div>
+    </section>
+  </main>
+</Plain>
+
+<script>
+  // 倒數和「今天」那條線要看讀者當天的日期，所以在瀏覽器裡算。
+  const n = new Date();
+  const now = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+  const rows = [...document.querySelectorAll<HTMLElement>('.dates li')];
+  for (const r of rows) r.classList.toggle('past', Date.parse(r.dataset.end!) < now);
+
+  const exam = rows.find((r) => r.dataset.exam && Date.parse(r.dataset.exam) >= now);
+  const box = document.querySelector<HTMLElement>('[data-next]')!;
+  if (exam) {
+    box.querySelector('[data-days]')!.textContent = String(Math.round((Date.parse(exam.dataset.exam!) - now) / 864e5));
+    const what = box.querySelector('[data-what]')!;
+    what.append(...[...exam.querySelector('[data-t]')!.childNodes].map((c) => c.cloneNode(true)));
+    box.hidden = false;
+    exam.classList.add('up');
+  }
+  const x = (now - Date.UTC(2027, 0, 1)) / 864e5 / 365;
+  const line = document.querySelector<HTMLElement>('[data-today]')!;
+  if (x >= 0 && x < 1) {
+    line.style.left = `${x * 100}%`;
+    line.hidden = false;
+  }
+</script>

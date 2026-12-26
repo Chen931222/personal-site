@@ -1,5 +1,5 @@
 /**
- * 首頁的內容（2026-12-26 站主定：成果優先，頻道用本名放上來）。
+ * 首頁的內容（2026-12-26 站主定：先介紹自己，成果當佐證；頻道用本名放上來）。
  *
  * 每一組文字是 [英文, 中文]。
  * ⚠️ 數字只寫查得到的，更新時連日期一起改：
@@ -18,10 +18,24 @@ export const CHANNEL = 'https://www.youtube.com/@lusheguide';
 export const PAIRTHIS = 'https://pairthis.app';
 
 export const HERO = {
-  title: ['500,000 views<br>in 33 days.', '33 天，<br>50 萬次觀看。'] as Bi,
+  title: ['I’m<br>Chu Ya-Cheng.', '我是朱亞承。'] as Bi,
   intro: [
-    'I’m Chu Ya-Cheng, an Information Management student at National Chung Hsing University. In November I started a YouTube channel of animated stories about being young and broke in Taiwan.',
-    '我是朱亞承，中興大學資訊管理學系。十一月我開了一個 YouTube 頻道「魯蛇阿豪生存指南」，用動畫講台灣年輕人沒錢的日子。',
+    'I study Information Management at National Chung Hsing University. I build websites and make animated videos.',
+    '中興大學資訊管理學系。我做網站，也做動畫影片。',
+  ] as Bi,
+  // 三個佐證，各連到下面講清楚的那一段。
+  proof: [
+    { n: ['500,000 views', '50 萬次'], l: ['on my YouTube channel in 33 days', 'YouTube 頻道 33 天的觀看數'], to: '#channel' },
+    { n: ['1st place', '第 1 名'], l: ['National AI Project Competition, Tainan Enterprises track, as a team', '全國 AI 專題創意競賽，台南企業命題（團隊）'], to: '#awards' },
+    { n: ['290 people', '290 人'], l: ['have opened PairThis, my outfit website', '打開過我做的穿搭網站 PairThis'], to: '#work' },
+  ] as { n: Bi; l: Bi; to: string }[],
+};
+
+export const REEL = {
+  title: ['500,000 views in 33 days', '33 天，50 萬次觀看'] as Bi,
+  what: [
+    'In November I started a YouTube channel of animated stories about being young and broke in Taiwan.',
+    '十一月我開了一個 YouTube 頻道「魯蛇阿豪生存指南」，用動畫講台灣年輕人沒錢的日子。',
   ] as Bi,
   source: [
     '1,150 subscribers, 40 videos. Public YouTube numbers, 23 November to 26 December 2026.',
