@@ -3,33 +3,33 @@
  *
  *   node og.mjs   →  ../../public/media/home/og.jpg
  *
- * 大標和影片縮圖都讀 src/data/home.ts，首頁數字改了就重跑一次。
+ * 大標、介紹、三個佐證都讀 src/data/home.ts，首頁改了就重跑一次。
  * 分享出去的地方會把圖快取很久，換圖時把 src/data/site.ts 的 OG_IMAGE ?v= 加一。
  */
 import { chromium } from 'playwright-core';
-import { readFileSync, statSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HERO, VIDEOS } from '../../src/data/home.ts';
+import { HERO } from '../../src/data/home.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const MEDIA = path.join(here, '../../public/media/home');
-const thumb = (n) => `data:image/webp;base64,${readFileSync(path.join(MEDIA, `${n}.webp`)).toString('base64')}`;
 
 const html = `<!doctype html><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@500&family=Noto+Sans+TC:wght@500;700&display=block">
 <style>
 *{box-sizing:border-box;margin:0}
-body{width:1200px;height:630px;overflow:hidden;background:#0a0a0b;color:#f2f3f1;font-family:Geist,'Noto Sans TC',sans-serif;padding:50px 56px 0}
-p{font-size:32px;line-height:1.2;font-weight:500;display:flex;justify-content:space-between}
-p span{color:#a3a6a4}
-h1{font-size:120px;line-height:1.1;letter-spacing:-.03em;font-weight:700;margin:20px 0 30px -4px;white-space:nowrap}
-div{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-img{display:block;width:100%;border-radius:8px}
+body{width:1200px;height:630px;background:#0a0a0b;color:#f2f3f1;font-family:Geist,'Noto Sans TC',sans-serif;padding:76px 64px 64px;display:flex;flex-direction:column}
+h1{font-size:148px;line-height:1.1;letter-spacing:-.03em;font-weight:700;margin-left:-6px;white-space:nowrap}
+p{font-size:36px;line-height:1.4;margin-top:26px;color:#c9cdca}
+div{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:auto}
+section{border-top:2px solid #4a4e4c;padding-top:20px}
+b{display:block;font-size:52px;line-height:1.15;font-weight:500;letter-spacing:-.03em}
+span{display:block;font-size:24px;line-height:1.4;margin-top:8px;color:#a3a6a4;text-wrap:balance}
 </style>
-<p>朱亞承<span>中興大學資訊管理學系</span></p>
 <h1>${HERO.title[1]}</h1>
-<div>${VIDEOS.map((v) => `<img src="${thumb(v.img)}">`).join('')}</div>`;
+<p>${HERO.intro[1]}</p>
+<div>${HERO.proof.map((s) => `<section><b>${s.n[1]}</b><span>${s.l[1]}</span></section>`).join('')}</div>`;
 
 const browser = await chromium.launch({
   executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',

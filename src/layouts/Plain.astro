@@ -1,0 +1,88 @@
+---
+/** 首頁與 /2027 共用的外框：頁首、頁尾、語言切換。作品頁與方法頁走 Base.astro，是另一套樣子。 */
+import { Font } from 'astro:assets';
+import T from '../components/T.astro';
+import { SITE, OG_IMAGE } from '../data/site';
+import { CHANNEL } from '../data/home';
+import '../styles/home.css';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+}
+const { title, description, path } = Astro.props;
+const mail = `mailto:${SITE.contact.email}`;
+const github = SITE.contact.links.find((l) => l.label === 'GITHUB')!.href;
+const linkedin = SITE.contact.links.find((l) => l.label === 'LINKEDIN')!.href;
+---
+
+<!doctype html>
+<html lang="zh-Hant" data-l="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={new URL(path, Astro.site)} />
+    <meta property="og:image" content={new URL(OG_IMAGE.src, Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={OG_IMAGE.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Font cssVariable="--f-geist" preload />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" />
+    <!-- 在第一格畫面前決定語言，不然會閃一下。選過的優先，其次看瀏覽器語言。 -->
+    <script is:inline>
+      (function () {
+        var l = null;
+        try { l = localStorage.getItem('lang'); } catch (e) {}
+        if (l !== 'en' && l !== 'zh') l = /^zh/i.test(navigator.language || 'zh') ? 'zh' : 'en';
+        document.documentElement.dataset.l = l;
+        document.documentElement.lang = l === 'zh' ? 'zh-Hant' : 'en';
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+
+  <body>
+    <a class="skip" href="#main"><T t={['Skip to content', '跳到主要內容']} /></a>
+
+    <header class="nav">
+      <div class="w">
+        <a class="logo" href="/"><T t={['Chu Ya-Cheng', '朱亞承']} /></a>
+        <nav>
+          <a class="hide-s" href={path === '/' ? '#work' : '/#work'}><T t={['Work', '作品']} /></a>
+          <a class="hide-s" href="/2027" aria-current={path === '/2027' ? 'page' : undefined}><T t={['2027 plan', '2027 計畫']} /></a>
+          <a class="hide-s" href={github}>GitHub</a>
+          <a class="hide-s" href={linkedin}>LinkedIn</a>
+          <a class="on" href={mail}><T t={['Email', '寫信']} /></a>
+        </nav>
+        <button class="lang" type="button" data-lang><span class="en" lang="zh-Hant">中文</span><span class="zh" lang="en">English</span></button>
+      </div>
+    </header>
+
+    <slot />
+
+    <footer class="w ft">
+      <span>© 2026 <T t={['Chu Ya-Cheng', '朱亞承']} /></span>
+      <slot name="credit" />
+      <span class="so"><a href={github}>GitHub</a><a href={linkedin}>LinkedIn</a><a href={CHANNEL}>YouTube</a></span>
+    </footer>
+
+    <slot name="after" />
+    <script>
+      import '../lib/home';
+    </script>
+  </body>
+</html>

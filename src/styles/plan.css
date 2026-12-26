@@ -1,0 +1,73 @@
+/* /2027 專用，疊在 home.css 上面。圖只用一種顏色：形狀分考試和準備，虛線分還沒公布的。 */
+[hidden] { display: none !important; }
+.plan h1 { font-size: clamp(46px, 6.4vw, 88px); }
+.plan h1 .zh { line-height: 1.12; }
+.nav [aria-current] { color: var(--fg) !important; }
+.next { display: flex; align-items: center; gap: 16px; margin: 0 !important; font-size: 16px !important; line-height: 1.45; }
+.next b { font-size: 60px; line-height: 1; letter-spacing: -0.04em; font-weight: 500; color: var(--fg); }
+
+.year { margin: 0; --name: 170px; }
+.axis { position: relative; height: 28px; margin-left: var(--name); color: var(--mut); font-size: 14px; }
+.axis > span { position: absolute; padding-left: 6px; white-space: nowrap; }
+.lanes { position: relative; border-bottom: 1px solid var(--line); }
+.grid { position: absolute; inset: 0 0 0 var(--name); }
+.grid i { position: absolute; top: 0; bottom: 0; border-left: 1px solid #1b1d1f; }
+.grid .today { border-left: 2px solid var(--fg); }
+.lane { position: relative; display: grid; grid-template-columns: var(--name) minmax(0, 1fr); align-items: center; border-top: 1px solid var(--line); }
+.lane > b { font-weight: 500; font-size: 17px; }
+.track { position: relative; height: 60px; }
+.bar { position: absolute; top: 25px; height: 10px; border-radius: 4px; background: #8b8f8d; }
+.bar.side { background: #3b3e40; }
+.est .bar { background: none; border: 1.5px dashed #8b8f8d; }
+.dot { position: absolute; top: 20px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--fg); box-shadow: 0 0 0 3px #0a0a0b; }
+.est .dot { background: #0a0a0b; border: 2px dashed var(--fg); }
+.lab { position: absolute; top: 17px; margin-left: 18px; white-space: nowrap; font-weight: 500; }
+.key { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 18px; color: var(--mut); font-size: 14px; }
+.key > span { display: inline-flex; align-items: center; gap: 10px; }
+.key i { position: static; flex: none; margin: 0; }
+.key .dot { width: 14px; height: 14px; }
+.key .bar { width: 28px; }
+
+.g3.goals > div { display: flex; flex-direction: column; align-items: flex-start; }
+.g3.goals h3 { color: var(--mut); font-size: 16px; }
+.g3.goals b { font-weight: 500; font-size: 26px; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
+.g3.goals .when { margin: 8px 0 16px; }
+.g3.goals p { margin-bottom: 22px; text-wrap: pretty; }
+.g3.goals .cta { margin-top: auto; }
+
+.aw.co .row { grid-template-columns: 170px minmax(0, 1fr) 150px 16px; }
+.aw.co .d { max-width: 40em; text-wrap: pretty; margin-top: 4px; }
+.aw.co .lk { color: var(--mut); font-size: 15px; }
+.aw.co a:hover .lk { color: var(--fg); }
+
+.dates { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+.dates li { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 4px 28px; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--line); color: var(--mut); }
+.dates time { font-variant-numeric: tabular-nums; }
+.dates .exam { color: var(--fg); font-weight: 500; }
+.dates .up > span::after { content: ''; display: inline-block; width: 10px; height: 10px; margin-left: 12px; border-radius: 50%; background: var(--fg); }
+.dates .past { opacity: 0.55; text-decoration: line-through; }
+.dates em { font-style: normal; font-size: 14px; border: 1px dashed #55595a; border-radius: 6px; padding: 1px 9px; }
+
+@media (max-width: 960px) {
+  .aw.co .row { grid-template-columns: 130px minmax(0, 1fr) 16px; }
+  .aw.co .ro { grid-column: 1; }
+  .aw.co .lk { grid-column: 2; }
+}
+@media (max-width: 600px) {
+  .plan h1 { font-size: 15vw; }
+  .year { --name: 0px; }
+  .axis > span { padding-left: 2px; font-size: 12px; }
+  .axis > span:nth-child(even) { display: none; }
+  .lane { grid-template-columns: minmax(0, 1fr); padding-top: 12px; }
+  .lane > b { font-size: 16px; }
+  .track { height: 42px; }
+  .bar { top: 16px; }
+  .dot { top: 11px; }
+  .lab { top: 9px; margin-left: 14px; font-size: 14px; }
+  .key { flex-direction: column; }
+  .g3.goals { gap: 36px; }
+  .aw.co .row { grid-template-columns: minmax(0, 1fr) 16px; }
+  .aw.co .row > .lk { grid-column: 1; }
+  .dates li { grid-template-columns: minmax(0, 1fr) auto; }
+  .dates time { grid-column: 1 / -1; font-size: 14px; }
+}
