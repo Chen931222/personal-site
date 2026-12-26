@@ -195,7 +195,7 @@
   },
   {
     "slug": "wardrobe",
-    "url": "https://wardrobe-gallery.vercel.app",
+    "url": "https://pairthis.app/?notrack",
     "ok": true,
     "status": 200,
     "probe": {
@@ -221,7 +221,7 @@
   },
   {
     "slug": "cpe49",
-    "url": "https://cpe49-trainer.vercel.app",
+    "url": "https://cpe49-trainer.vercel.app/#bank",
     "ok": true,
     "status": 200,
     "probe": {

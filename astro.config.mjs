@@ -30,6 +30,16 @@ export default defineConfig({
       fallbacks: [],
     },
     {
+      // 首頁（2026-12-26 改版）用的無襯線；作品頁與方法頁不載。
+      provider: fontProviders.google(),
+      name: 'Geist',
+      cssVariable: '--f-geist',
+      weights: [400, 500, 600],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: [],
+    },
+    {
       provider: fontProviders.google(),
       name: 'Geist Mono',
       cssVariable: '--f-mono',

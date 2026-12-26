@@ -83,8 +83,8 @@ const SITES = [
       await sleep(1200);
     },
   },
-  { slug: 'wardrobe', url: 'https://wardrobe-gallery.vercel.app' },
-  { slug: 'cpe49', url: 'https://cpe49-trainer.vercel.app' },
+  { slug: 'wardrobe', url: 'https://pairthis.app/?notrack' },
+  { slug: 'cpe49', url: 'https://cpe49-trainer.vercel.app/#bank' },
   { slug: 'five-layer-plan', url: 'https://five-layer-plan.vercel.app' },
   {
     slug: 'oasis',

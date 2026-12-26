@@ -1,0 +1,9 @@
+---
+/** 首頁的雙語文字：兩種語言都在 HTML 裡，由 <html data-l> 決定顯示哪一個。可以放 <br>。 */
+interface Props {
+  t: readonly [en: string, zh: string];
+}
+const [en, zh] = Astro.props.t;
+---
+
+<span class="en" lang="en" set:html={en} /><span class="zh" lang="zh-Hant" set:html={zh} />

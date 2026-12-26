@@ -106,6 +106,8 @@ for (const slug of slugs) {
     recordVideo: { dir, size: { width: 1280, height: 720 } },
     // 站上大多有進場動畫。減少動態會讓它們直接跳到終點，那就沒東西可錄了。
     reducedMotion: 'no-preference',
+    // 有些站（PairThis）的 CSP 會擋掉注入的游標樣式。只影響錄影用的這個瀏覽器。
+    bypassCSP: true,
   });
 
   const page = await ctx.newPage();
