@@ -244,3 +244,9 @@ export const SITE = {
 } as const;
 
 export type Site = typeof SITE;
+
+/** 分享預覽圖，由 tools/record/og.mjs 產生。換圖時把 v 加一，LINE 等處才會重抓。 */
+export const OG_IMAGE = {
+  src: '/media/home/og.jpg?v=1',
+  alt: '朱亞承，中興大學資訊管理學系。YouTube 頻道 33 天 50 萬次觀看。',
+};
