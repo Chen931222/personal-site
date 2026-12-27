@@ -1,0 +1,17 @@
+---
+/** /2027 的卡片：證照和課程共用。第一顆按鈕是主要去處。 */
+import T from './T.astro';
+import type { Card } from '../data/plan';
+const { cards } = Astro.props as { cards: Card[] };
+---
+
+<div class="cards">
+  {cards.map((c) => (
+    <article>
+      <h3><T t={c.name} /></h3>
+      <p class="big"><T t={c.big} /> <small><T t={c.note} /></small></p>
+      <dl>{c.rows.map(([k, v]) => (<><dt><T t={k} /></dt><dd><T t={v} /></dd></>))}</dl>
+      <div class="cta">{c.links.map((l, i) => (<a class:list={['btn', { p: !i }]} href={l.href}><T t={l.t} /></a>))}</div>
+    </article>
+  ))}
+</div>
