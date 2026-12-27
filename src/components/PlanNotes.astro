@@ -1,0 +1,21 @@
+---
+/** /2027 的條列：名稱、決定、為什麼。競賽、其他證照、其他課程共用。 */
+import T from './T.astro';
+import type { Note } from '../data/plan';
+const { notes } = Astro.props as { notes: Note[] };
+---
+
+<ul class="notes">
+  {notes.map((n) => (
+    <li>
+      <div>
+        <h3><T t={n.name} /></h3>
+        <span class:list={['state', { on: n.main }]}><T t={n.state} /></span>
+      </div>
+      <div>
+        {n.p.map((t) => (<p><T t={t} /></p>))}
+        {n.links && <p class="lk">{n.links.map((l) => (<a href={l.href}><T t={l.t} /></a>))}</p>}
+      </div>
+    </li>
+  ))}
+</ul>

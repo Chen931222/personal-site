@@ -1,42 +1,59 @@
 ---
-/** 2027 年的計畫：時間軸、三個目標、競賽、日期。內容在 data/plan.ts。 */
+/** 2027 證照與競賽總表的公開版。段落和順序跟站主的總表一樣，內容在 data/plan.ts。 */
 import Plain from '../layouts/Plain.astro';
 import T from '../components/T.astro';
+import PlanCards from '../components/PlanCards.astro';
+import PlanNotes from '../components/PlanNotes.astro';
 import type { Bi } from '../data/home';
-import { LANES, GOALS, CONTESTS, DATES } from '../data/plan';
+import { LANES, DATES, SPLIT, CERTS, OFFICIAL_LIST, OTHER_CERTS, CONTESTS, COURSES, OTHER_COURSES, MY_SITES, UNSURE } from '../data/plan';
 import '../styles/plan.css';
 
 type D = readonly [number, number];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const at = ([m, d]: D) => ((Date.UTC(2027, m - 1, d) - Date.UTC(2027, 0, 1)) / 864e5 / 365) * 100;
-const iso = ([m, d]: D) => `2027-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-const day = ([m, d]: D): Bi => [`${d} ${MON[m - 1]}`, `${m}/${d}`];
-const span = (a: D, b?: D): Bi => (b ? [`${day(a)[0]} – ${day(b)[0]}`, `${day(a)[1]} – ${day(b)[1]}`] : day(a));
+const utc = ([m, d]: D) => Date.UTC(2027, m - 1, d);
+const at = (d: D) => ((utc(d) - Date.UTC(2027, 0, 1)) / 864e5 / 365) * 100;
+const iso = (d: D) => new Date(utc(d)).toISOString().slice(0, 10);
+const when = (a: D, b?: D): Bi => {
+  const w = new Date(utc(a)).getUTCDay();
+  return b
+    ? [`${a[1]} ${MON[a[0] - 1]} – ${b[1]} ${MON[b[0] - 1]}`, `${a[0]}/${a[1]}–${b[0]}/${b[1]}`]
+    : [`${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w]} ${a[1]} ${MON[a[0] - 1]}`, `${a[0]}/${a[1]}（${'日一二三四五六'[w]}）`];
+};
 const months = MON.map((en, i) => ({ en, zh: `${i + 1} 月`, x: at([i + 1, 1]) }));
+const jump: [string, Bi][] = [
+  ['year', ['The year', '一整年']],
+  ['dates', ['Dates', '日期']],
+  ['split', ['Study time', '時間分配']],
+  ['certs', ['Certificates', '證照']],
+  ['contests', ['Contests', '競賽']],
+  ['courses', ['Free courses', '免費課程']],
+  ['sites', ['My study sites', '網站']],
+];
 ---
 
 <Plain
-  title="2027 計畫 — 朱亞承 Chu Ya-Cheng"
-  description="朱亞承 2027 年的目標：CPE 答對 3 題、iPAS 資安工程師考到中級、西班牙文過 DELE A2，還有打算參加的資安競賽。"
+  title="2027 證照與競賽總表 — 朱亞承 Chu Ya-Cheng"
+  description="朱亞承 2027 年要拿下的三張：CPE、iPAS 資安工程師、DELE A2。整年時間軸、報名和考試日期、競賽、免費課程，還有自己做的讀書網站。"
   path="/2027"
 >
   <main id="main" class="plan">
     <section class="top">
       <div class="w">
         <div class="hd">
-          <h1><T t={['My plan<br>for 2027', '2027 年<br>的計畫']} /></h1>
+          <h1><T t={['Three exams<br>for 2027', '2027 要拿下<br>的三張']} /></h1>
           <div class="side">
-            <p><T t={['Pass a coding exam, a security certificate and a Spanish exam, and enter one security contest. These are plans, not results yet.', '程式、資安、西班牙文各考過一張，再參加一場資安競賽。這些是計畫，還不是成績。']} /></p>
+            <p><T t={['CPE for coding, iPAS for security, DELE A2 for Spanish. These are plans, not results yet.', 'CPE、iPAS、DELE A2。這些是計畫，還不是成績。']} /></p>
             <p class="next" data-next hidden>
-              <b data-days></b>
-              <span><T t={['days to the next exam', '天後，下一場考試']} /><br /><span data-what></span></span>
+              <b><span data-days></span><small><T t={['days', '天']} /></small></b>
+              <span><span data-head></span><br /><span data-what></span></span>
             </p>
           </div>
         </div>
+        <nav class="jump" aria-label="頁面段落">{jump.map(([id, t]) => (<a href={`#${id}`}><T t={t} /></a>))}</nav>
 
-        <figure class="year">
+        <figure class="year" id="year">
           <div class="axis" aria-hidden="true">
-            {months.map((m) => (<span style={`left:${m.x}%`}><span class="en">{m.en}</span><span class="zh">{m.zh}</span></span>))}
+            {months.map((m) => (<span style={`left:${m.x}%`}><T t={[m.en, m.zh]} /></span>))}
           </div>
           <div class="lanes">
             <div class="grid" aria-hidden="true">
@@ -45,74 +62,104 @@ const months = MON.map((en, i) => ({ en, zh: `${i + 1} 月`, x: at([i + 1, 1]) }
             </div>
             {LANES.map((l) => (
               <div class:list={['lane', { est: l.est }]}>
-                <b><T t={l.name} /></b>
+                <div class="nm"><b><T t={l.name} /></b><span class="d"><T t={l.sub} /></span></div>
                 <div class="track">
-                  {l.bars.map((b) => (
-                    <i class:list={['bar', { side: b.side }]} style={`left:${at(b.from)}%;width:${at(b.to) - at(b.from)}%`} title={span(b.from, b.to)[1]}></i>
+                  {l.bars.map(([a, b]) => (<i class="bar" style={`left:${at(a)}%;width:${at(b) - at(a)}%`} title={when(a, b)[1]}></i>))}
+                  {l.dots.map((x) => (
+                    <><i class:list={['dot', { alt: x.alt }]} style={`left:${at(x.d)}%`}></i><span class="lab" style={`left:${at(x.d)}%`}><T t={x.t} /></span></>
                   ))}
-                  <i class="dot" style={`left:${at(l.dot)}%`}></i>
-                  <span class="lab" style={`left:${at(l.dot)}%`}>{l.what && <T t={l.what} />}<T t={day(l.dot)} /></span>
                 </div>
               </div>
             ))}
           </div>
           <figcaption class="key">
             <span><i class="dot"></i><T t={['Exam', '考試']} /></span>
-            <span><i class="bar"></i><T t={['Main focus', '這段時間的主力']} /></span>
-            <span><i class="bar side"></i><T t={['Alongside', '同時準備']} /></span>
-            <span class="est"><i class="bar"></i><T t={['2027 date not out, based on 2026', '日期還沒公布，照 2026 年推的']} /></span>
+            <span><i class="dot alt"></i><T t={['Backup exam', '備案']} /></span>
+            <span><i class="bar"></i><T t={['Sign-up open', '報名期間']} /></span>
+            <span class="est"><i class="bar"></i><T t={['2027 date not out, based on 2026', '2027 年還沒公布，照 2026 年推的']} /></span>
           </figcaption>
         </figure>
       </div>
     </section>
 
     <section>
-      <div class="w">
-        <h2><T t={['Three goals', '給自己的三個目標']} /></h2>
-        <div class="g3 goals">
-          {GOALS.map((g) => (
-            <div>
-              <h3><T t={g.name} /></h3>
-              <b><T t={g.goal} /></b>
-              <span class="when"><T t={g.date} /></span>
-              <p><T t={g.how} /></p>
-              <div class="cta">{g.links.map((k) => (<a class="btn" href={k.href}><T t={k.t} /></a>))}</div>
-            </div>
-          ))}
+      <div class="w dt">
+        <div id="dates">
+          <h2><T t={['Sign-ups and exams', '報名和考試日期']} /></h2>
+          <p class="sub"><T t={['CPE, iPAS and DELE dates are official. Anything marked “estimate” changes once the notice is out.', 'CPE、iPAS、DELE 是已公布的日期，標「推估」的等公告出來再改。']} /></p>
+          <ol class="dates">
+            {DATES.map((x) => (
+              <li class:list={[{ exam: x.exam }]} data-from={iso(x.from)} data-end={iso(x.to ?? x.from)}>
+                <time datetime={iso(x.from)}><T t={when(x.from, x.to)} /></time>
+                <span><span data-t><T t={x.t} /></span>{x.est && <span class="tag"><T t={['estimate', '推估']} /></span>}</span>
+                <em data-left></em>
+              </li>
+            ))}
+          </ol>
         </div>
-        <p class="src"><T t={['I built all four of these sites. They are in Chinese.', '這四個網站都是我自己做的。']} /></p>
+        <div id="split">
+          <h2><T t={['How I split my time', '每一段時間怎麼分']} /></h2>
+          <p class="sub"><T t={['The nearest exam gets the most time. If Shalun selects me, that adds about 6 hours a week from 14 June.', '離哪一科考試最近，就把最多時間給它。沙崙如果入選，6/14 起另外每週約 6 小時，不在比例裡。']} /></p>
+          <ul class="split">
+            {SPLIT.map((s) => (
+              <li>
+                <b><T t={s.t} /></b>
+                <div class="sb">{s.parts.map((x) => (<span class={x.k} style={`flex:${x.n} 0 0`}><T t={x.t} /> <span>{x.n}%</span></span>))}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="certs">
+      <div class="w">
+        <h2><T t={['Certificates I’m taking', '要考的證照']} /></h2>
+        <PlanCards cards={CERTS} />
+        <h2 class="h2b"><T t={['Other certificates I looked at', '其他證照，目前的決定']} /></h2>
+        <p class="sub">
+          <T t={[
+            `“Official list” means the <a href="${OFFICIAL_LIST}">security certificate list</a> from Taiwan’s Administration for Cyber Security. Government security staff need one from it. I checked the version of 22 May 2026.`,
+            `「官方清單」是數位發展部資通安全署的<a href="${OFFICIAL_LIST}">資通安全專業證照清單</a>，公務機關的資安人員要持有上面的證照。我查的是 2026 年 5 月 22 日修正版。`,
+          ]} />
+        </p>
+        <PlanNotes notes={OTHER_CERTS} />
+      </div>
+    </section>
+
+    <section id="contests">
+      <div class="w">
+        <h2><T t={['Contests and training', '競賽與培訓']} /></h2>
+        <p class="sub"><T t={['Shalun is the main one. AIS3 depends on my CPE result. The other three are not planned for 2027.', '主力是沙崙，AIS3 看 CPE 結果決定，其他三個 2027 年先不排。']} /></p>
+        <PlanNotes notes={CONTESTS} />
+      </div>
+    </section>
+
+    <section id="courses">
+      <div class="w">
+        <h2><T t={['Free courses for the gaps', '空檔可以上的免費課程']} /></h2>
+        <p class="sub"><T t={['All of these rank behind CPE, iPAS and DELE, so they are not in the dates above. If I only do one, it is the Hugging Face Agents Course.', '優先順序都排在 CPE、iPAS、DELE 後面，所以沒放進上面的日期表。只做一門的話，選 Hugging Face Agents Course。']} /></p>
+        <PlanCards cards={COURSES} />
+        <h2 class="h2b"><T t={['Other courses I looked at', '其他課程，目前的決定']} /></h2>
+        <PlanNotes notes={OTHER_COURSES} />
+      </div>
+    </section>
+
+    <section id="sites">
+      <div class="w">
+        <h2><T t={['Study sites I built', '我做的讀書網站']} /></h2>
+        <p class="sub"><T t={['They are in Chinese. Answers are saved in your own browser.', '作答紀錄存在你自己的瀏覽器裡。']} /></p>
+        <div class="list sites">
+          {MY_SITES.map((s) => (<a href={s.href}><b><T t={s.name} /></b><span class="d"><T t={s.p} /></span><i aria-hidden="true">↗</i></a>))}
+        </div>
       </div>
     </section>
 
     <section>
       <div class="w">
-        <h2><T t={['Contests and courses', '競賽和課程']} /></h2>
-        <div class="aw co">
-          {CONTESTS.map((x) => (
-            <a class="row" href={x.href}>
-              <span class="ro"><T t={x.state} /></span>
-              <span><b><T t={x.name} /></b><span class="d"><T t={x.p} /></span></span>
-              <span class="lk"><T t={x.link} /></span>
-              <i aria-hidden="true">↗</i>
-            </a>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="w">
-        <h2><T t={['Dates', '報名和考試日期']} /></h2>
-        <ol class="dates">
-          {DATES.map((x) => (
-            <li class:list={[{ exam: x.exam }]} data-end={iso(x.to ?? x.from)} data-exam={x.exam ? iso(x.from) : undefined}>
-              <time datetime={iso(x.from)}><T t={span(x.from, x.to)} /></time>
-              <span data-t><T t={x.t} /></span>
-              {x.est && <em><T t={['estimate', '推估']} /></em>}
-            </li>
-          ))}
-        </ol>
-        <p class="src"><T t={['Checked against the official sites on 26 December 2026. Estimates follow the 2026 dates.', '2026 年 12 月 26 日對過官方網站。標「推估」的照 2026 年推，公布後再改。']} /></p>
+        <h2><T t={['What I’m not sure about', '還不確定的地方']} /></h2>
+        <ul class="unsure">{UNSURE.map((t) => (<li><T t={t} /></li>))}</ul>
+        <p class="src"><T t={['Collected on 26 December 2026. I check the official pages again before signing up.', '資料整理日：2026/12/26。報名前再開一次官方頁確認。']} /></p>
         <p class="all"><a href="/"><T t={['Back to home', '回首頁']} /></a></p>
       </div>
     </section>
@@ -120,20 +167,35 @@ const months = MON.map((en, i) => ({ en, zh: `${i + 1} 月`, x: at([i + 1, 1]) }
 </Plain>
 
 <script>
-  // 倒數和「今天」那條線要看讀者當天的日期，所以在瀏覽器裡算。
+  // 倒數、過期和「今天」那條線要看讀者當天的日期，所以在瀏覽器裡算。
   const n = new Date();
   const now = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+  const till = (s: string) => Math.round((Date.parse(s) - now) / 864e5);
+  const bi = (el: Element, en: string, zh: string) => {
+    el.replaceChildren(
+      ...([['en', en], ['zh', zh]] as const).map(([c, t]) => Object.assign(document.createElement('span'), { className: c, textContent: t }))
+    );
+  };
   const rows = [...document.querySelectorAll<HTMLElement>('.dates li')];
-  for (const r of rows) r.classList.toggle('past', Date.parse(r.dataset.end!) < now);
-
-  const exam = rows.find((r) => r.dataset.exam && Date.parse(r.dataset.exam) >= now);
-  const box = document.querySelector<HTMLElement>('[data-next]')!;
-  if (exam) {
-    box.querySelector('[data-days]')!.textContent = String(Math.round((Date.parse(exam.dataset.exam!) - now) / 864e5));
-    const what = box.querySelector('[data-what]')!;
-    what.append(...[...exam.querySelector('[data-t]')!.childNodes].map((c) => c.cloneNode(true)));
+  let up: HTMLElement | undefined;
+  for (const r of rows) {
+    const a = till(r.dataset.from!), z = till(r.dataset.end!);
+    const left = r.querySelector('[data-left]')!;
+    if (z < 0) bi(left, 'done', '過了');
+    else if (a > 0) bi(left, a === 1 ? 'tomorrow' : `in ${a} days`, a === 1 ? '明天' : `${a} 天後`);
+    else if (a === z) bi(left, 'today', '今天');
+    else bi(left, 'open now', '進行中');
+    r.classList.toggle('past', z < 0);
+    if (z >= 0) up ??= r;
+  }
+  if (up) {
+    up.classList.add('up');
+    const a = till(up.dataset.from!), z = till(up.dataset.end!);
+    const box = document.querySelector<HTMLElement>('[data-next]')!;
+    box.querySelector('[data-days]')!.textContent = String(a > 0 ? a : z);
+    bi(box.querySelector('[data-head]')!, a > 0 ? 'to the next thing' : z ? 'left for this' : 'today', a > 0 ? '後要做的下一件事' : z ? '內要做完' : '就是今天');
+    box.querySelector('[data-what]')!.append(...[...up.querySelector('[data-t]')!.childNodes].map((c) => c.cloneNode(true)));
     box.hidden = false;
-    exam.classList.add('up');
   }
   const x = (now - Date.UTC(2027, 0, 1)) / 864e5 / 365;
   const line = document.querySelector<HTMLElement>('[data-today]')!;
