@@ -1,0 +1,94 @@
+---
+/** 我的工作流：給站主自己查「這套怎麼走、要說哪句話」。內容在 data/workflows.ts。
+ *  noindex、不放進導覽列：看得到網址的人都能開，但不請搜尋引擎收錄。 */
+import Plain from '../layouts/Plain.astro';
+import T from '../components/T.astro';
+import { FLOWS, UPDATED } from '../data/workflows';
+import '../styles/plan.css';
+import '../styles/workflows.css';
+---
+
+<Plain
+  title="我的工作流 — 朱亞承 Chu Ya-Cheng"
+  description="朱亞承跟 AI 一起做事的五套流程：每一步做什麼、哪裡停下來、要說哪句話。"
+  path="/workflows"
+>
+  <meta slot="head" name="robots" content="noindex" />
+  <main id="main" class="plan flows">
+    <section class="top">
+      <div class="w">
+        <div class="hd">
+          <h1><T t={['My<br>workflows', '我的<br>工作流']} /></h1>
+          <div class="side">
+            <p><T t={['Five ways I work with AI. A filled step is where it stops and waits for me.', '我跟 AI 做事的五套流程。白底的步驟會停下來等我。']} /></p>
+            <p class="upd"><T t={[`Updated ${UPDATED}`, `更新：${UPDATED}`]} /></p>
+          </div>
+        </div>
+        <nav class="jump" aria-label="頁面段落">{FLOWS.map((f) => (<a href={`#${f.id}`}><T t={f.name} /></a>))}</nav>
+      </div>
+    </section>
+
+    {FLOWS.map((f) => (
+      <section id={f.id} class="flow">
+        <div class="w">
+          <div class="fh">
+            <div>
+              <h2><T t={f.name} /></h2>
+              <span class:list={['state', { on: f.used }]}><T t={f.state} /></span>
+            </div>
+            <div>
+              <p class="sub"><T t={f.when} /></p>
+              <ul class="say">
+                {f.say.map((s) => (
+                  <li><button type="button" data-copy={s}><span lang="zh-Hant">{s}</span><small data-tip><T t={['Copy', '複製']} /></small></button></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <ol class="steps">
+            {f.steps.map((s) => (
+              <li class:list={[{ stop: s.stop }]}>
+                <span><T t={s.t} /></span>
+                {s.stop && <em><T t={['Waits for me', '等我']} /></em>}
+              </li>
+            ))}
+          </ol>
+          {f.notes.length > 0 && <ul class="fn">{f.notes.map((n) => (<li><T t={n} /></li>))}</ul>}
+        </div>
+      </section>
+    ))}
+    <p class="vh" role="status" data-status></p>
+  </main>
+  <script>
+    const zh = () => document.documentElement.dataset.l === 'zh';
+    const status = document.querySelector<HTMLElement>('[data-status]')!;
+    document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
+      const tip = b.querySelector<HTMLElement>('[data-tip]')!;
+      const label = tip.innerHTML;
+      let timer = 0;
+      b.addEventListener('click', async () => {
+        let msg: string;
+        try {
+          await navigator.clipboard.writeText(b.dataset.copy!).catch(() => {
+            // 有些內嵌瀏覽器不給剪貼簿權限，退回舊的複製方式
+            const box = document.createElement('textarea');
+            box.value = b.dataset.copy!;
+            box.style.cssText = 'position:fixed;opacity:0';
+            document.body.append(box);
+            box.select();
+            const ok = document.execCommand('copy');
+            box.remove();
+            b.focus();
+            if (!ok) throw new Error('copy');
+          });
+          msg = zh() ? '已複製' : 'Copied';
+        } catch {
+          msg = zh() ? '沒複製成功，請自己選取' : 'Copy failed';
+        }
+        tip.textContent = status.textContent = msg;
+        clearTimeout(timer);
+        timer = window.setTimeout(() => { tip.innerHTML = label; }, 1600);
+      });
+    });
+  </script>
+</Plain>
